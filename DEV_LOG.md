@@ -8,6 +8,52 @@
 
 ---
 
+## [2026-12-03] Session｜Ch.22 心電圖互動原型（尚未上線）
+
+> ⚠️ **目前狀態：只在 `feat/ecg-prototype` 分支，尚未合併到 main，網站沒有上線。**（設計師決定先留在分支）
+
+### 完成項目
+- 新增 12 導程心電圖互動原型：`docs/public/prototypes/ecg/index.html`（單一 HTML，CSS/JS 都寫在檔案裡，可直接用瀏覽器開啟）
+- 四個模組，每個都是「先讀說明文字 → 再操作互動區」：
+  1. 電從哪裡走：去極化／復極化說明、傳導路徑動畫對應 P / QRS / T
+  2. 一個心跳的波形：心電圖紙規格、各段量測與正常值、心跳速度滑桿
+  3. 12 個拍攝角度：12 導程逐一介紹表、電極位置、夾角說明、12 導程小圖
+  4. 常見異常：判讀五問（白話表格）、NSR / AFib / VT / VF / 3° AVB / 下壁與前壁 STEMI / 高血鉀，可疊藍色正常波形對照
+- `docs/chapters/22-ecg.md`：在 draft 提示下方用 iframe 嵌入原型（高 900px），並附「在新分頁全螢幕開啟」連結
+- 本機 `npm run docs:build` 建置通過
+
+### 設計師決策記錄
+#### 互動原型的嵌入方式
+- **選項**：A. 獨立 HTML + iframe／B. Vue 元件／C. 先 A 後 B
+- **決定**：C。先用獨立 HTML 快速驗證，內容確定後再改寫成 Vue 元件放進章節（兩次都由 Claude 寫）
+- **目前進度**：完成 A 階段
+
+#### 內容呈現原則
+- 每段先文字說明、再接互動區；互動區內的說明文字放在波形「上方」，讓人先讀再按圖索驥
+- 正常對照波形用品牌藍，不用灰色（灰色在粉紅格線上難辨識）
+
+### 路徑注意（重要）
+- iframe 是原生 HTML，VitePress **不會**自動補 base，所以要寫完整路徑 `/tccc-notes/prototypes/ecg/index.html`（和 markdown 圖片寫 `/images/...` 的規則不同）
+
+### 在另一台電腦接手
+```bash
+cd tccc-notes
+git fetch origin
+git checkout feat/ecg-prototype
+npm install
+npm run docs:dev   # → http://localhost:5173/tccc-notes/chapters/22-ecg
+```
+原型也可以直接用瀏覽器開 `docs/public/prototypes/ecg/index.html` 預覽。
+
+### 下一步 To-Do
+- [ ] 設計師試用並回饋原型內容
+- [ ] 決定上線時：把 `feat/ecg-prototype` 合併到 main（push main 會自動部署）
+- [ ] Ch.22 仍是 draft、不在側邊欄；上線前決定是否加入 config.ts sidebar 並把 status 改為 published
+- [ ] iframe 高度固定 900px（內容較長，會在框內捲動）；深色模式跟隨系統而非網站切換開關
+- [ ] B 階段：把原型改寫成 Vue 元件，文字搬回 md，與網站樣式、深色模式完全整合
+
+---
+
 ## [2026-05-30] Session｜網站部署上線、內容持續編修
 
 ### 完成項目
@@ -255,3 +301,4 @@ git push -u origin main
 | 2026-05-30 | 網站正式部署上線；GitHub repo 重建（修正原本 git init 在錯誤的上層 Projects/ 資料夾）；修正圖片路徑 |
 | 2026-06-01 | 本機 git 環境重設：tccc-notes 從上層 Projects repo 分離，重新 clone 為獨立 repo，remote 指向 kopulin/tccc-notes.git |
 | 2026-06-01 | 新增「內科急症 / 延伸照護」群組規劃（Ch.18–23）；建立 6 個 draft md 骨架；確立三 AI 分工策略（Gemini 文字、ChatGPT 圖片、Claude Code 寫入） |
+| 2026-12-03 | Ch.22 新增 12 導程心電圖互動原型（docs/public/prototypes/ecg/），iframe 嵌入；僅在 feat/ecg-prototype 分支，尚未合併上線 |
