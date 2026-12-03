@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 導程心電圖原理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and clinical
+   IDEA a page of real ECG paper: pink millimetre grid, black trace, measured with calipers
+   PICTURE live traces drawn at true paper scale (25 mm/s, 10 mm/mV), driven by a heart-vector model
+   COLOUR tccc-notes Carbon palette: white / #161616 ink, IBM blue for focus, paper pink grid, red for electricity
+   TYPE IBM Plex Sans + Plex Mono for measurements, matching the site
+   LAYOUT each module = reading text, then the interactive panel; two columns ≥ 760px, stacked below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#161616);--ink:light-dark(#161616,#f4f4f4);--mute:light-dark(#525252,#c6c6c6);
+--line:light-dark(#e0e0e0,#393939);--surf:light-dark(#f4f4f4,#262626);--brand:light-dark(#0f62fe,#4589ff);
+--brand-soft:light-dark(rgba(15,98,254,.12),rgba(69,137,255,.18));--zap:light-dark(#da1e28,#ff8389);
+--paper:light-dark(#fff7f7,#1d1517);--gmi:light-dark(#f7d3d6,#352428);--gma:light-dark(#eaa0a6,#6a3b42);
+--trace:light-dark(#161616,#f4f4f4);--chamber:light-dark(#f2e6e7,#2e2628);--act:light-dark(#ffb3b8,#a2191f);
+--inf:#8a3ffc;--lat:#1192e8;--sep:#009d9a;--ant:#ee5396;--avr:#8d8d8d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans',-apple-system,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;letter-spacing:.16px;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:36px 0 8px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.1;margin:0 0 10px;font-weight:600;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:62ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;min-height:44px}
+nav a:hover{color:var(--ink);border-color:var(--brand)}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h2{font-size:28px;line-height:1.2;margin:0 0 14px;font-weight:600}
+h3{font-size:17px;margin:0 0 6px}
+.read{max-width:68ch;margin-bottom:26px}
+.read p{margin:0 0 12px}
+.read b{font-weight:600}
+.panel{background:var(--surf);padding:20px;display:grid;gap:20px}
+.cols{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+.cap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.mono{font-family:'IBM Plex Mono',monospace}
+svg text{font-family:inherit}
+.paper{display:block;width:100%;background:var(--paper)}
+.paper .mi{stroke:var(--gmi);stroke-width:1}
+.paper .ma{stroke:var(--gma);stroke-width:1}
+.paper .gh{fill:none;stroke:var(--brand);stroke-width:2.5;opacity:.75}
+.ghk{color:var(--brand);font-weight:600}
+.abbr{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--brand);font-weight:600}
+.en{font-size:14px;color:var(--mute)}
+.one{font-size:17px;font-weight:600;margin:6px 0 12px!important}
+.paper .tr{fill:none;stroke:var(--trace);stroke-width:2;stroke-linejoin:round}
+.paper .hl{fill:none;stroke:var(--brand);stroke-width:3.5;stroke-linejoin:round}
+.paper .hb{fill:var(--brand-soft)}
+.paper .mk{stroke:var(--zap);stroke-width:2}
+.paper .br{stroke:var(--brand);stroke-width:2;fill:none}
+.paper .bt{fill:var(--brand);font-size:14px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.steps{display:grid;gap:2px}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--bg);border:0;border-left:3px solid transparent;padding:10px 12px;min-height:44px}
+.step .n{font-family:'IBM Plex Mono',monospace;color:var(--mute);font-size:13px}
+.step .w{font-size:13px;color:var(--mute)}
+.step[aria-pressed=true]{border-left-color:var(--brand);background:var(--brand-soft)}
+.step[aria-pressed=true] .w{color:var(--brand);font-weight:600}
+.desc{background:var(--bg);padding:14px 16px;min-height:96px}
+.desc p{margin:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--brand);color:#fff;border:0;padding:10px 18px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.heart{width:100%;height:auto;max-height:380px;display:block}
+.heart .ch{fill:var(--chamber);stroke:var(--gma);stroke-width:1.5;transition:fill .25s}
+.heart .ring{stroke:var(--mute);stroke-width:3;stroke-dasharray:6 4}
+.heart .sep{stroke:var(--surf);stroke-width:9;fill:none}
+.heart .cd{fill:none;stroke:var(--gma);stroke-width:3;stroke-linecap:round;transition:stroke .2s}
+.heart .nd{fill:var(--gma);transition:fill .2s}
+.heart text{font-size:13px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--chamber);stroke-width:4px}
+.heart .out{stroke:var(--surf)}
+[data-s=sa] .sa,[data-s=av] .av{fill:var(--zap)}
+[data-s=atria] .pa,[data-s=vent] .vc{stroke:var(--zap)}
+[data-s=atria] .atr,[data-s=av] .atr,[data-s=vent] .ven,[data-s=plateau] .ven{fill:var(--act)}
+[data-s=repol] .ven{fill:color-mix(in srgb,var(--act) 40%,var(--chamber))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);padding:8px 12px;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--brand);color:var(--brand);font-weight:600;background:var(--brand-soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px}
+.fact{background:var(--bg);padding:12px 14px}
+.fact .k{font-size:13px;color:var(--mute)}
+.fact .v{font-size:22px;font-weight:600;white-space:nowrap}
+.fact .v small{font-size:14px;font-weight:400;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--brand);height:44px}
+.lab{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.torso{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.torso .body{fill:var(--chamber);stroke:var(--gma)}
+.torso .hrt{fill:var(--act);opacity:.55}
+.torso .el circle{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}
+.torso .el text{font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.torso .el{cursor:pointer}
+.torso .el.on circle{fill:var(--brand);stroke:var(--brand)}
+.torso .el.on text{fill:#fff}
+.torso .gnd circle{stroke-dasharray:3 2}
+.torso .gnd{cursor:default}
+.view{display:block;width:100%;height:260px}
+.view .ax{stroke:var(--line);stroke-width:1.5}
+.view .neg{stroke:var(--line);stroke-dasharray:4 4}
+.view .on{stroke:var(--brand);stroke-width:4}
+.view .vc{stroke:var(--zap);stroke-width:3}
+.view text{font-size:13px;fill:var(--mute);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.view text.on{fill:var(--brand);font-weight:600;stroke-width:4px;stroke:var(--bg)}
+.view text.vt{fill:var(--zap)}
+.view .rim{fill:none;stroke:var(--line)}
+.lhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.lname{font-size:34px;font-weight:600;line-height:1}
+.tag{font-size:13px;padding:2px 8px;color:#fff}
+.grid12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.cell{position:relative;border:0;padding:0;background:var(--paper);outline-offset:1px;border-bottom:4px solid var(--c)}
+.cell[aria-pressed=true]{outline:2px solid var(--brand)}
+.cell span{position:absolute;left:5px;top:3px;font-size:13px;font-weight:600;background:var(--paper);padding:0 3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.rule{background:var(--bg);padding:14px 16px;border-left:3px solid var(--zap)}
+.rule p{margin:0}
+.scroll{overflow-x:auto}
+.read h3.sub{font-size:18px;margin:22px 0 8px}
+.lt{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 14px}
+.lt th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 10px 6px 0}
+.lt td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+.lt td:first-child{white-space:nowrap}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);flex:none;width:7em;color:var(--mute);font-size:14px}.stack td:first-child::before{content:none}}
+.pat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.five .fact .v{font-size:16px;white-space:normal;line-height:1.35;margin-top:2px}
+.cell.hot{outline:2px solid var(--zap);outline-offset:-2px}
+.cell.hot span{color:var(--zap)}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--brand)}
+.alert{border-left:3px solid var(--zap);background:var(--bg);padding:12px 16px}
+.alert p{margin:0}
+.desc dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.desc dt{font-weight:600;white-space:nowrap}
+.desc dd{margin:0}
+@media(max-width:900px){.five{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media(max-width:600px){.desc dl{grid-template-columns:1fr}.desc dd{margin-bottom:6px}}
+footer{padding:28px 0 40px;color:var(--mute);font-size:13px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.panel{padding:14px}.lname{font-size:28px}}
+@media(max-width:420px){.grid12{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>12 導程心電圖原理</h1>
+  <p class="lede">心電圖是在皮膚上「聽」心臟的電。先讀每一段的說明，再用下面的互動區親手操作一次。</p>
+</header>
+<nav><div class="wrap"><a href="#m1">1｜電從哪裡走</a><a href="#m2">2｜一個心跳的波形</a><a href="#m3">3｜12 個拍攝角度</a><a href="#m4">4｜常見異常</a></div></nav>
+
+<main>
+<section id="m1"><div class="wrap">
+  <h2>電從哪裡走</h2>
+  <div class="read">
+    <p>心臟每跳一下之前，會先有一道電訊號走過整顆心臟，肌肉被電「點燃」之後才收縮。這道電訊號的起點是右心房上方的<b>竇房結</b>，它會自己規律放電，是心臟的天然節律器。</p>
+    <h3 class="sub">先懂兩個詞：去極化與復極化</h3>
+    <p>心肌細胞像一顆<b>充好電的小電池</b>。休息時，細胞膜內帶負電、膜外帶正電，兩邊保持電位差，這個狀態叫做「極化」。</p>
+    <p><b>去極化</b>：電訊號傳到細胞時，膜上的通道打開，帶正電的鈉離子湧進細胞，內外的正負差距消失甚至反過來，就像電池「放電」。<b>去極化會觸發肌肉收縮</b>，而且會一格一格傳給隔壁的細胞，形成一道往前推進的電波。</p>
+    <p><b>復極化</b>：收縮之後，鉀離子流出細胞，細胞把電位恢復成內負外正，就像電池「重新充電」，準備迎接下一次訊號。復極化完成之前，細胞沒辦法再被觸發。</p>
+    <p>心電圖畫的就是這兩件事：<b>P 波 = 心房去極化</b>、<b>QRS 波 = 心室去極化</b>、<b>T 波 = 心室復極化</b>。心房的復極化也有，只是剛好和 QRS 同時發生，被蓋住看不到。</p>
+    <h3 class="sub">電的路線</h3>
+    <p>電先擴散到左右心房，接著遇到一圈<b>絕緣的纖維環</b>，唯一的通道是<b>房室結</b>。房室結會刻意放慢約 0.1 秒，讓心房把血推進心室。之後電沿著<b>希氏束 → 左右束支 → 浦金氏纖維</b>這條高速公路，一口氣傳遍心室。</p>
+    <p>皮膚上的電極記錄到的，就是這一連串電訊號的總和。所以心電圖上的每一段波，都對應到電走到心臟的某個位置。</p>
+  </div>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <svg class="heart" id="heart" data-s="sa" viewBox="0 0 320 340" role="img" aria-label="心臟傳導系統示意圖">
+          <path class="ch atr" d="M40,120 C35,70 75,45 115,52 C145,58 158,85 155,118 C152,140 130,150 100,150 C65,150 43,140 40,120Z"/>
+          <path class="ch atr" d="M165,110 C162,72 195,50 232,55 C268,60 285,90 278,118 C272,142 245,150 215,150 C185,150 167,135 165,110Z"/>
+          <path class="ch ven" d="M48,165 C48,155 58,154 75,154 L255,154 C272,154 282,160 280,175 C275,245 225,300 168,330 C110,300 55,245 48,165Z"/>
+          <path class="sep" d="M158,158 C160,205 164,260 168,322"/>
+          <line class="ring" x1="36" y1="152" x2="286" y2="152"/>
+          <path class="cd pa" d="M78,72 C100,95 130,122 155,148"/>
+          <path class="cd pa" d="M86,74 C130,70 175,80 210,96"/>
+          <path class="cd vc" d="M157,150 L159,182"/>
+          <path class="cd vc" d="M159,182 C150,220 135,255 115,285"/>
+          <path class="cd vc" d="M159,182 C172,215 190,245 218,272"/>
+          <path class="cd vc" d="M115,285 C90,262 68,220 62,175 M115,285 C125,300 145,315 165,322 M218,272 C245,245 265,210 268,172 M218,272 C205,295 188,312 170,324 M88,252 l-16,-4 M246,240 l14,-8"/>
+          <circle class="nd sa" cx="78" cy="72" r="8"/>
+          <circle class="nd av" cx="157" cy="150" r="7"/>
+          <text class="out" x="78" y="36">竇房結</text>
+          <text x="80" y="128">右心房</text>
+          <text x="226" y="112">左心房</text>
+          <text x="192" y="174">房室結</text>
+          <text x="108" y="226">右心室</text>
+          <text x="216" y="206">左心室</text>
+        </svg>
+        <p class="cap">面對病人的視角：畫面左邊是病人的右邊。虛線是心房和心室之間的絕緣纖維環。</p>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div id="w1"><svg class="paper" id="p1" role="img" aria-label="導程 II 的心電圖波形，標示目前步驟"></svg></div>
+        <div class="bar"><button class="btn" id="play">暫停動畫</button><span class="cap" style="margin:0">動畫放慢 5 倍。點任一步驟可停在那一刻。</span></div>
+        <div class="steps" id="steps"></div>
+        <div class="desc" id="d1"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="m2"><div class="wrap">
+  <h2>一個心跳的波形</h2>
+  <div class="read">
+    <p>心電圖紙是有規格的：紙每秒走 <b>25 mm</b>，所以橫向<b>一小格 = 0.04 秒</b>、<b>一大格（5 小格）= 0.2 秒</b>；縱向 10 mm 代表 1 mV，<b>一小格 = 0.1 mV</b>。看懂格子，就能直接在紙上量時間。</p>
+    <p>一個正常心跳依序是 <b>P 波</b>（心房）、<b>QRS 波</b>（心室）、<b>T 波</b>（心室恢復）。波和波之間的平線一樣有意義：<b>PR 間期</b>代表房室結延遲，<b>ST 段</b>是心肌梗塞時最先出問題的地方。</p>
+    <p>算心跳最快的方法：數兩個 R 波之間有幾個大格，用 <b>300 ÷ 大格數</b>。間隔 4 大格就是每分鐘 75 下。</p>
+  </div>
+  <div class="panel">
+    <div class="chips" id="segs" role="group" aria-label="選擇要量的部位"></div>
+    <div class="desc" id="d2"></div>
+    <div id="w2"><svg class="paper" id="p2" role="img" aria-label="心電圖紙上的波形與量測"></svg></div>
+    <div class="facts" id="f2"></div>
+    <div>
+      <div class="lab"><label for="hr">拖拉改變心跳速度</label><span class="mono" id="hrv"></span></div>
+      <input type="range" id="hr" min="50" max="150" step="1" value="75">
+    </div>
+  </div>
+</div></section>
+
+<section id="m3"><div class="wrap">
+  <h2>12 個拍攝角度</h2>
+  <div class="read" style="max-width:780px">
+    <p>同一道電訊號，從不同角度看，畫出來的波形就不一樣。12 導程心電圖就像在心臟周圍架了 <b>12 台相機</b>：6 個<b>肢體導程</b>（I、II、III、aVR、aVL、aVF）從正面的上下左右看，6 個<b>胸前導程</b>（V1–V6）從胸口一圈水平地看。</p>
+    <h3 class="sub">肢體導程：從正面看（額狀面）</h3>
+    <p>四肢各貼一個電極（右腳是接地，不參與計算）。I、II、III 是拿兩個電極相減，看電流在兩點之間怎麼走；aVR、aVL、aVF 則以單一電極為主角，所以前面加了「a」（augmented，放大）。</p>
+    <div class="scroll"><table class="stack lt">
+      <thead><tr><th>導程</th><th>怎麼組成</th><th>從哪個方向看</th><th>看心臟哪一面</th></tr></thead>
+      <tbody>
+        <tr><td><b>I</b></td><td>左手 − 右手</td><td>正左方（0°）</td><td>側壁（高側）</td></tr>
+        <tr><td><b>II</b></td><td>左腳 − 右手</td><td>左下方（60°）</td><td>下壁；最常用來看節律</td></tr>
+        <tr><td><b>III</b></td><td>左腳 − 左手</td><td>右下方（120°）</td><td>下壁</td></tr>
+        <tr><td><b>aVR</b></td><td>右手電極</td><td>右上方（−150°）</td><td>從右肩往心腔裡看，正常時整個向下</td></tr>
+        <tr><td><b>aVL</b></td><td>左手電極</td><td>左上方（−30°）</td><td>側壁（高側）</td></tr>
+        <tr><td><b>aVF</b></td><td>左腳電極</td><td>正下方（90°）</td><td>下壁</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="sub">胸前導程：繞胸口一圈看（水平面）</h3>
+    <p>六個電極從胸骨右邊一路貼到左腋下，像從前面繞到左側拍一圈，看的是心臟的水平切面。</p>
+    <div class="scroll"><table class="stack lt">
+      <thead><tr><th>導程</th><th>貼在哪裡</th><th>從哪個方向看</th><th>看心臟哪一面</th></tr></thead>
+      <tbody>
+        <tr><td><b>V1</b></td><td>胸骨右緣第 4 肋間</td><td>右前方</td><td>中隔</td></tr>
+        <tr><td><b>V2</b></td><td>胸骨左緣第 4 肋間</td><td>正前方</td><td>中隔</td></tr>
+        <tr><td><b>V3</b></td><td>V2 與 V4 的中間</td><td>左前方</td><td>前壁</td></tr>
+        <tr><td><b>V4</b></td><td>左鎖骨中線第 5 肋間</td><td>左前方，正對心尖</td><td>前壁</td></tr>
+        <tr><td><b>V5</b></td><td>左前腋線，與 V4 同高</td><td>左側</td><td>側壁（低側）</td></tr>
+        <tr><td><b>V6</b></td><td>左腋中線，與 V4 同高</td><td>正左方</td><td>側壁（低側）</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="sub">為什麼同一個心跳，各導程長得不一樣</h3>
+    <p>規則只有一條：<b>電流朝著電極前進，波就向上；遠離電極，波就向下；和電極垂直，波就上下差不多。</b>心室的電整體是往左下方走，所以看左下方的 II 導程 QRS 高高向上，看右上方的 aVR 則整個向下。</p>
+    <p>可以想像站在路邊看車：車朝你開來、離你開走、從你面前橫著開過，看起來都不一樣。下方互動圖用<b style="color:var(--zap)">紅色箭頭</b>代表心室電流往哪裡跑，<b style="color:var(--brand)">藍線</b>代表目前這個導程（相機）的視線，兩條線之間的角度叫<b>夾角</b>：小於 90° 是朝相機跑來（波向上），大於 90° 是離相機遠去（波向下），接近 90° 是從相機面前橫過（波一半上、一半下）。</p>
+    <p>每組相機盯著心臟的一面牆。哪幾個導程出現異常，就能推測是哪一面、哪一條冠狀動脈出問題。</p>
+  </div>
+  <div class="panel">
+    <div class="cols">
+      <div>
+        <svg class="torso" id="torso" viewBox="0 0 300 380" role="group" aria-label="電極位置，點選切換導程"></svg>
+        <p class="cap">肢體電極畫的是監視器常用的貼法（貼在肩膀與下腹）。點電極或右側小圖都能切換。</p>
+        <svg class="view" id="view" role="img" aria-label="導程觀察方向與心臟電流方向"></svg>
+        <p class="cap" id="vcap"></p>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="lhead"><span class="lname" id="ln"></span><span class="tag" id="lt"></span><span class="cap" id="lf" style="margin:0"></span></div>
+        <div class="rule"><p id="why"></p></div>
+        <div id="w3"><svg class="paper" id="p3" role="img" aria-label="選取導程的波形"></svg></div>
+        <div class="grid12" id="g12"></div>
+        <p class="cap" style="margin:0">小圖照標準報告排列，用半增益（5 mm/mV）顯示，方便一次看完。</p>
+        <div class="legend" id="leg"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+<section id="m4"><div class="wrap">
+  <h2>常見異常</h2>
+  <div class="read" style="max-width:820px">
+    <p>看到一張陌生的心電圖，不需要背圖形。醫護人員會照固定順序問五個問題，一題一題排除。每一題都在檢查前面學過的某個環節有沒有出錯：</p>
+    <div class="scroll"><table class="stack lt">
+      <thead><tr><th>問題</th><th>白話意思</th><th>正常長怎樣</th><th>不正常代表什麼</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. 心跳多快？</b></td><td>一分鐘跳幾下。數兩個 R 波（最高的尖峰）之間有幾大格，300 ÷ 大格數</td><td>60–100 次（R 波間隔 3–5 大格）</td><td>太慢可能供血不足；太快心臟來不及裝血</td></tr>
+        <tr><td><b>2. 規律嗎？</b></td><td>尖峰和尖峰之間的距離，是不是每次都一樣</td><td>間隔一樣，像節拍器</td><td>忽長忽短，表示不是竇房結在穩定指揮</td></tr>
+        <tr><td><b>3. 有 P 波嗎？</b></td><td>每個大尖峰前面，有沒有一個小圓丘；而且一個小圓丘配一個大尖峰</td><td>每個 QRS 前面都有一個 P 波</td><td>沒有 P 波：心房沒在正常放電；P 和 QRS 對不上：房室結傳導斷了</td></tr>
+        <tr><td><b>4. QRS 寬還是窄？</b></td><td>大尖峰的底部有多寬</td><td>窄，不到 3 小格（0.12 秒）</td><td>變寬：電沒走高速公路，可能是心室自己亂放電</td></tr>
+        <tr><td><b>5. ST 段、T 波正常嗎？</b></td><td>尖峰後面那段平線有沒有被抬高或壓低；後面的圓丘形狀對不對</td><td>ST 段和基線一樣高；T 波圓圓的、方向和 QRS 相同</td><td>ST 抬高：心肌梗塞；T 波又高又尖：高血鉀</td></tr>
+      </tbody>
+    </table></div>
+    <p>前四題看的是<b>節奏</b>，用一條導程 II 的長條就能回答。第五題看的是<b>心肌本身</b>，要看完整 12 導程，再用模組 3 的「哪組導程看哪一面牆」找出是哪個位置出問題。</p>
+    <p>下面的互動區列了急救現場最需要認得的七種狀況。每選一種，會先出現它的說明，再對照下方的波形，用這五個問題逐一檢查。</p>
+  </div>
+  <div class="panel">
+    <div class="chips" id="pats" role="group" aria-label="選擇異常"></div>
+    <div class="desc" id="d4"></div>
+    <div class="five" id="five"></div>
+    <div class="bar"><label class="tog"><input type="checkbox" id="ghost" checked>疊上正常波形對照（<span class="ghk">藍色</span>）</label><span class="cap" id="pcap" style="margin:0"></span></div>
+    <div id="w4"><svg class="paper" id="p4" role="img" aria-label="異常節律條"></svg></div>
+    <div class="grid12" id="g4"></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="wrap">教學示意：波形由簡化的心臟電向量模型產生，數值為一般成人參考值，不能作為臨床判讀依據。</footer>
+
+<script>
+for(const t of document.querySelectorAll('.stack')){const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=h[i])}
+{
+const $=s=>document.querySelector(s);
+const gs=(t,c,s)=>Math.exp(-(((t-c)/s)**2)/2);
+/* heart vector model: x = patient left, y = inferior, z = anterior (mV) */
+const COMP=[{c:90,s:22,v:[.09,.156,.036]},{c:215,s:8,v:[-.15,.025,.2]},{c:240,s:10,v:[.84,.77,-.36]},{c:265,s:9,v:[-.105,-.21,-.14]},{c:430,s:40,v:[.21,.21,.12],f:1}];
+const MAIN=COMP[2].v;
+function vecAt(l,rr){const f=Math.sqrt(rr/800);const o=[0,0,0];for(const k of COMP){const c=k.f?285+(k.c-285)*f:k.c,s=k.f?k.s*f:k.s,w=gs(l,c,s);o[0]+=k.v[0]*w;o[1]+=k.v[1]*w;o[2]+=k.v[2]*w}return o}
+function beat(t,rr){const l=((t%rr)+rr)%rr,a=vecAt(l,rr),b=vecAt(l+rr,rr);return[a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+const rad=a=>a*Math.PI/180;
+const TER={inf:['下壁','多為右冠狀動脈 RCA'],lat:['側壁','多為左迴旋支 LCx'],sep:['中隔','左前降支 LAD'],ant:['前壁','左前降支 LAD'],avr:['特殊','看心腔內部']};
+const LEADS=[
+ ['I',0,'f','lat','LA − RA','從左側看心臟'],['II',60,'f','inf','LL − RA','從左下方看，最常用來看節律'],['III',120,'f','inf','LL − LA','從右下方看'],
+ ['aVR',-150,'f','avr','右肩電極','從右上方看，正常時波形全部向下'],['aVL',-30,'f','lat','左肩電極','從左上方看'],['aVF',90,'f','inf','左腳電極','從正下方看'],
+ ['V1',115,'h','sep','胸骨右緣第 4 肋間','從右前方看'],['V2',95,'h','sep','胸骨左緣第 4 肋間','從正前方看'],['V3',75,'h','ant','V2 與 V4 的中間','從左前方看'],
+ ['V4',60,'h','ant','左鎖骨中線第 5 肋間','從左前方看心尖'],['V5',30,'h','lat','左前腋線，與 V4 同高','從左側看'],['V6',0,'h','lat','左腋中線，與 V4 同高','從正左側看']
+].map(([n,a,p,t,pos,see])=>({n,a,p,t,pos,see,d:p==='f'?[Math.cos(rad(a)),Math.sin(rad(a)),0]:[1.6*Math.cos(rad(a)),0,1.6*Math.sin(rad(a))]}));
+const L=Object.fromEntries(LEADS.map(l=>[l.n,l]));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const lv=(n,t,rr)=>dot(L[n].d,beat(t,rr));
+function bounds(rr){const f=Math.sqrt(rr/800);return{P:[40,140],PR:[40,200],QRS:[200,285],ST:[285,285+75*f],T:[285+75*f,285+255*f],QT:[200,285+255*f],RR:[240,240+rr]}}
+function range(n,rr,step){let mn=0,mx=0;for(let t=0;t<rr;t+=4){const v=lv(n,t,rr);if(v<mn)mn=v;if(v>mx)mx=v}return[Math.floor((mn-.1)/step)*step,Math.ceil((mx+.1)/step)*step]}
+
+/* draw ECG paper at true proportions: square boxes, height follows width */
+function paper(svg,o){
+  const W=svg.parentNode.clientWidth;if(!W)return null;
+  const gain=o.gain||10,p=W/((o.t1-o.t0)*.025),H=Math.round((o.mv1-o.mv0)*gain*p);
+  const X=t=>(t-o.t0)*.025*p,Y=v=>(o.mv1-v)*gain*p;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  let s='';const x0=X(0),y0=Y(0);
+  for(let k=Math.ceil(-x0/p);x0+k*p<=W;k++){const x=x0+k*p,ma=k%5===0;if(ma||p>=5)s+=`<line class="${ma?'ma':'mi'}" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`}
+  for(let k=Math.ceil(-y0/p);y0+k*p<=H;k++){const y=y0+k*p,ma=k%5===0;if(ma||p>=5)s+=`<line class="${ma?'ma':'mi'}" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`}
+  const F=o.fn||(t=>lv(o.lead,t,o.rr));
+  const pts=(a,b,fn=F)=>{let d='';for(let x=Math.max(0,X(a));x<=Math.min(W,X(b));x+=1){const t=o.t0+x/(.025*p);d+=(d?'L':'M')+x.toFixed(1)+','+Y(fn(t)).toFixed(1)}return d};
+  if(o.ghost)s+=`<path class="gh" d="${pts(o.t0,o.t1,o.ghost)}"/>`;
+  for(const [a,b] of o.hl||[])for(let k=Math.floor(o.t0/o.rr)-1;k*o.rr<o.t1;k++)s+=`<rect class="hb" x="${X(k*o.rr+a)}" y="0" width="${X(k*o.rr+b)-X(k*o.rr+a)}" height="${H}"/>`;
+  s+=`<path class="tr" d="${pts(o.t0,o.t1)}"/>`;
+  for(const [a,b] of o.hl||[])for(let k=Math.floor(o.t0/o.rr)-1;k*o.rr<o.t1;k++){const d=pts(k*o.rr+a,k*o.rr+b);if(d)s+=`<path class="hl" d="${d}"/>`}
+  const g={X,Y,W,H,p};if(o.extra)s+=o.extra(g);
+  svg.innerHTML=s;return g;
+}
+function watch(el,fn){let w=0;const ro=new ResizeObserver(()=>{const nw=el.clientWidth;if(nw!==w){w=nw;fn()}});ro.observe(el);return ro}
+
+/* ── Module 1 ── */
+const STEPS=[
+ {k:'sa',n:'竇房結放電',w:'看不到',r:[0,40],d:'竇房結自動產生電訊號，正常每分鐘 60–100 次。它太小了，皮膚上的電極量不到，所以這一刻的線還是平的。'},
+ {k:'atria',n:'心房去極化',w:'P 波',r:[40,140],d:'電訊號擴散到左右心房，心房收縮把血推進心室。心房肌肉薄，所以 P 波又小又圓。'},
+ {k:'av',n:'房室結延遲',w:'PR 段',r:[140,200],d:'電被纖維環擋住，只能慢慢通過房室結。這段延遲讓心室有時間裝滿血。電量太小，線回到平的。'},
+ {k:'vent',n:'心室去極化',w:'QRS 波',r:[200,285],d:'電沿著希氏束、束支、浦金氏纖維高速傳遍心室，心室收縮把血打出去。心室肌肉最厚，所以波最高最尖。心房的恢復也在這時發生，被 QRS 蓋掉了。'},
+ {k:'plateau',n:'心室維持收縮',w:'ST 段',r:[285,360],d:'整個心室都處在興奮狀態，各處沒有電位差，所以線是平的。心肌缺血或梗塞時，這段會抬高或下降。'},
+ {k:'repol',n:'心室復極化',w:'T 波',r:[360,540],d:'心室肌肉恢復電位，準備下一次跳動。T 波通常和 QRS 主波同方向。'},
+ {k:'rest',n:'心臟休息',w:'平線',r:[540,800],d:'心臟放鬆、血液回流，等竇房結下一次放電。這段的長短決定心跳快慢：心跳越快，這段越短。'}
+];
+let ph=0,cur=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,g1=null,last=0;
+$('#steps').innerHTML=STEPS.map((s,i)=>`<button class="step" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span><span>${s.n}</span><span class="w">${s.w}</span></button>`).join('');
+function draw1(){g1=paper($('#p1'),{lead:'II',rr:800,t0:-200,t1:1600,mv0:-.5,mv1:1.5,hl:STEPS[cur].k==='rest'?[]:[STEPS[cur].r],extra:g=>`<line class="mk" id="mk" x1="${g.X(ph)}" x2="${g.X(ph)}" y1="0" y2="${g.H}"/>`})}
+function setStep(i){cur=i;$('#heart').dataset.s=STEPS[i].k;for(const b of document.querySelectorAll('.step'))b.setAttribute('aria-pressed',b.dataset.i==i);$('#d1').innerHTML=`<h3>${STEPS[i].n}｜${STEPS[i].w}</h3><p>${STEPS[i].d}</p>`;draw1()}
+function tick(now){if(playing){ph=(ph+(now-(last||now))/5)%800;const i=STEPS.findIndex(s=>ph>=s.r[0]&&ph<s.r[1]);if(i!==cur&&i>=0)setStep(i);const m=$('#mk');if(m&&g1){const x=g1.X(ph);m.setAttribute('x1',x);m.setAttribute('x2',x)}}last=now;requestAnimationFrame(tick)}
+function setPlay(v){playing=v;$('#play').textContent=v?'暫停動畫':'播放動畫';$('#play').className=v?'btn':'btn ghost'}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;const i=+b.dataset.i;setPlay(false);ph=(STEPS[i].r[0]+STEPS[i].r[1])/2;setStep(i)});
+$('#play').addEventListener('click',()=>setPlay(!playing));
+setPlay(playing);setStep(0);watch($('#w1'),draw1);requestAnimationFrame(tick);
+
+/* ── Module 2 ── */
+const SEGS=[
+ {k:'P',n:'P 波',mean:'心房去極化',norm:'< 120 毫秒（< 3 小格），高度 < 2.5 mm',tip:'P 波消失、基線變成不規則的小抖動，要想到心房顫動。'},
+ {k:'PR',n:'PR 間期',mean:'從心房開始興奮到心室開始興奮，主要是房室結延遲',norm:'120–200 毫秒（3–5 小格）',tip:'超過 200 毫秒（5 小格）是一度房室傳導阻滯。'},
+ {k:'QRS',n:'QRS 波',mean:'心室去極化',norm:'< 120 毫秒（< 3 小格）',tip:'QRS 變寬，表示電沒走高速公路，例如束支傳導阻滯或心室起源的節律。'},
+ {k:'ST',n:'ST 段',mean:'心室全部處在興奮狀態',norm:'和基線同高（等電位）',tip:'相鄰兩個導程抬高 ≥ 1 mm（V2–V3 標準更高），要懷疑急性心肌梗塞 STEMI。'},
+ {k:'T',n:'T 波',mean:'心室復極化',norm:'方向通常和 QRS 主波相同',tip:'又高又尖可能是高血鉀；倒置可能是心肌缺血。'},
+ {k:'QT',n:'QT 間期',mean:'心室從興奮到完全恢復的總時間',norm:'校正後 QTc 男性 < 450、女性 < 470 毫秒',tip:'QT 會隨心跳變快而縮短，所以要用心跳校正。太長容易引發致命心律不整。'},
+ {k:'RR',n:'R–R 間隔',mean:'兩次心跳之間的時間，用來算心跳',norm:'60–100 次/分 = 3–5 大格',tip:'300 ÷ 大格數 = 心跳；要更準就用 1500 ÷ 小格數。'}
+];
+let seg='PR',rr=800;
+$('#segs').innerHTML=SEGS.map(s=>`<button class="chip" data-k="${s.k}" aria-pressed="false">${s.n}</button>`).join('');
+function draw2(){
+  const b=bounds(rr),[a,c]=b[seg],t1=Math.ceil((rr+650)/200)*200,ms=Math.round(c-a);
+  paper($('#p2'),{lead:'II',rr,t0:-200,t1,mv0:-.5,mv1:1.5,hl:seg==='RR'?[]:[[a,c]],extra:g=>{
+    const y=g.Y(1.32),x1=g.X(a),x2=g.X(c),lbl=`${ms} 毫秒 · ${(ms/40).toFixed(1).replace('.0','')} 小格`;
+    const tx=Math.min(Math.max((x1+x2)/2,70),g.W-70);
+    return `<path class="br" d="M${x1},${y+8}V${y}H${x2}V${y+8}"/><text class="bt" x="${tx}" y="${y-8}" text-anchor="middle">${lbl}</text>`}});
+}
+function info2(){
+  const b=bounds(rr),S=SEGS.find(s=>s.k===seg),[a,c]=b[seg],ms=Math.round(c-a),hr=Math.round(60000/rr);
+  const qt=b.QT[1]-b.QT[0],qtc=Math.round(qt/Math.sqrt(rr/1000)),big=(rr/200);
+  $('#f2').innerHTML=[
+    ['這個例子量到',`${ms}<small> 毫秒</small>`],['換算格數',`${(ms/40).toFixed(1).replace('.0','')}<small> 小格</small>`],
+    ['心跳',`${hr}<small> 次/分</small>`],['R–R 間隔',`${big.toFixed(1).replace('.0','')}<small> 大格</small>`],
+    ['QTc（Bazett）',`${qtc}<small> 毫秒</small>`]
+  ].map(([k,v])=>`<div class="fact"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const rate=hr<60?'心跳低於 60，稱為心搏過緩。':hr>100?'心跳超過 100，稱為心搏過速。':'心跳在正常範圍。';
+  $('#d2').innerHTML=`<h3>${S.n}｜${S.mean}</h3><p><b>正常值：</b>${S.norm}</p><p style="margin-top:6px">${S.tip}</p><p class="cap">${seg==='RR'?`300 ÷ ${big.toFixed(1).replace('.0','')} 大格 ≈ ${Math.round(300/big)} 次/分。${rate}`:rate}</p>`;
+  $('#hrv').textContent=`${hr} 次/分`;
+  for(const ch of document.querySelectorAll('#segs .chip'))ch.setAttribute('aria-pressed',ch.dataset.k===seg);
+}
+$('#segs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;seg=b.dataset.k;info2();draw2()});
+$('#hr').addEventListener('input',e=>{rr=60000/+e.target.value;info2();draw2()});
+info2();watch($('#w2'),draw2);
+
+/* ── Module 3 ── */
+let sel='II';
+const COL={inf:'var(--inf)',lat:'var(--lat)',sep:'var(--sep)',ant:'var(--ant)',avr:'var(--avr)'};
+const EL=[['RA',78,110,'aVR'],['LA',222,110,'aVL'],['LL',214,338,'aVF'],['RL',86,338,null],['V1',132,184,'V1'],['V2',160,184,'V2'],['V3',174,209,'V3'],['V4',184,234,'V4'],['V5',212,238,'V5'],['V6',240,242,'V6']];
+const LIMBUSE={I:['RA','LA'],II:['RA','LL'],III:['LA','LL'],aVR:['RA'],aVL:['LA'],aVF:['LL']};
+$('#torso').innerHTML=`<circle class="body" cx="150" cy="36" r="24"/><path class="body" d="M100,70 C80,74 50,84 40,110 C34,150 40,200 50,240 C56,290 60,330 66,372 L234,372 C240,330 244,290 250,240 C260,200 266,150 260,110 C250,84 220,74 200,70 C188,80 112,80 100,70Z"/><path class="hrt" d="M150,190 C140,175 120,185 128,210 C136,235 175,262 200,262 C222,250 232,222 220,205 C210,190 190,192 180,200 C172,188 160,184 150,190Z"/>`+
+ EL.map(([n,x,y,l])=>`<g class="el${l?'':' gnd'}" data-l="${l||''}" data-n="${n}" ${l?'tabindex="0" role="button" aria-label="'+n+' 電極"':''}><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y}">${n}</text></g>`).join('')+
+ `<text x="86" y="364" style="font-size:12px;fill:var(--mute);text-anchor:middle">接地</text>`;
+$('#g12').innerHTML=['I','aVR','V1','V4','II','aVL','V2','V5','III','aVF','V3','V6'].map(n=>`<button class="cell" data-l="${n}" aria-pressed="false" style="--c:${COL[L[n].t]}" aria-label="導程 ${n}"><svg class="paper"></svg><span>${n}</span></button>`).join('');
+$('#leg').innerHTML=Object.entries(TER).map(([k,[a,b]])=>`<span><i style="background:${COL[k]}"></i>${a}：${LEADS.filter(l=>l.t===k).map(l=>l.n).join('、')}（${b}）</span>`).join('');
+function drawMinis(){let mn=0,mx=0;for(const l of LEADS){const[a,b]=range(l.n,800,.5);mn=Math.min(mn,a);mx=Math.max(mx,b)}
+  for(const c of document.querySelectorAll('.cell'))paper(c.firstElementChild,{lead:c.dataset.l,rr:800,t0:-40,t1:760,mv0:mn,mv1:mx,gain:5,hl:[]})}
+function drawBig(){const[a,b]=range(sel,800,.5);paper($('#p3'),{lead:sel,rr:800,t0:-200,t1:1600,mv0:a,mv1:b,hl:[[200,285]]})}
+function drawView(){
+  const s=$('#view'),W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-34,l=L[sel];let o='';
+  const P=(ang,r,fr)=>fr?[cx+r*Math.cos(rad(ang)),cy+r*Math.sin(rad(ang))]:[cx+r*Math.cos(rad(ang)),cy-r*Math.sin(rad(ang))];
+  const fr=l.p==='f';
+  if(fr){o+=`<circle class="rim" cx="${cx}" cy="${cy}" r="${R}"/>`}else{o+=`<circle class="rim" cx="${cx}" cy="${cy}" r="${R}"/><text x="12" y="14" style="text-anchor:start">上方是前胸</text><text x="${cx}" y="${cy+R+16}">背</text>`}
+  for(const m of LEADS.filter(m=>m.p===l.p)){const[x,y]=P(m.a,R,fr),[nx,ny]=P(m.a+180,R*.6,fr),on=m.n===sel;
+    o+=`<line class="neg" x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}"/><line class="${on?'on':'ax'}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
+    const[tx,ty]=P(m.a,R+18,fr);o+=`<text class="${on?'on':''}" x="${tx}" y="${ty}">${m.n}</text>`}
+  const vx=MAIN[0],vy=fr?MAIN[1]:-MAIN[2],len=Math.hypot(vx,vy),ex=cx+vx/len*R*.72,ey=cy+vy/len*R*.72,ang=Math.atan2(ey-cy,ex-cx);
+  o+=`<line class="vc" x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}"/><path fill="var(--zap)" d="M${ex+9*Math.cos(ang)},${ey+9*Math.sin(ang)} L${ex+8*Math.cos(ang+2.5)},${ey+8*Math.sin(ang+2.5)} L${ex+8*Math.cos(ang-2.5)},${ey+8*Math.sin(ang-2.5)}Z"/>`;
+  s.innerHTML=o;
+  $('#vcap').textContent=fr?'額狀面（從正面看）。紅色箭頭是心室電流的主要方向，藍線是目前導程的觀察方向。':'水平面（從腳往頭看，左邊是病人的右邊）。紅色箭頭是心室電流的主要方向，藍線是目前導程的觀察方向。';
+}
+function select(n){sel=n;const l=L[n],[t1,t2]=TER[l.t];
+  $('#ln').textContent=n;$('#lt').textContent=`${t1}`;$('#lt').style.background=COL[l.t];
+  $('#lf').textContent=l.p==='f'?`${l.pos}｜${l.see}`:`貼在${l.pos}｜${l.see}`;
+  const cos=dot(l.d,MAIN)/Math.hypot(...MAIN)/Math.hypot(...l.d),deg=Math.round(Math.acos(cos)*180/Math.PI);
+  const verdict=deg<70?'小於 90°，電流朝這台相機跑來，所以 QRS 大尖峰向上。':deg>110?'大於 90°，電流離這台相機遠去，所以 QRS 大尖峰向下。':'接近 90°，電流從這台相機面前橫著經過，所以 QRS 一半向上、一半向下。';
+  $('#why').innerHTML=`<span style="color:var(--zap);font-weight:600">紅色箭頭</span>（心室電流）和<span style="color:var(--brand);font-weight:600">藍線</span>（${n} 導程的視線）的夾角約 <b class="mono">${deg}°</b>。${verdict}${l.t==='avr'?'':` 這個導程看的是${t1}（${t2}）。`}`;
+  for(const c of document.querySelectorAll('.cell'))c.setAttribute('aria-pressed',c.dataset.l===n);
+  const use=LIMBUSE[n]||[n];for(const g of document.querySelectorAll('.torso .el'))g.classList.toggle('on',use.includes(g.dataset.n));
+  drawBig();drawView();
+}
+$('#g12').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)select(c.dataset.l)});
+$('#torso').addEventListener('click',e=>{const g=e.target.closest('.el');if(g&&g.dataset.l)select(g.dataset.l)});
+$('#torso').addEventListener('keydown',e=>{const g=e.target.closest('.el');if(g&&g.dataset.l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(g.dataset.l)}});
+select('II');watch($('#w3'),drawBig);watch($('#g12'),drawMinis);const roV=new ResizeObserver(drawView);roV.observe($('#view'));
+/* ── Module 4 ── */
+const PV=COMP[0].v,QV=COMP[1].v,RV=COMP[2].v,SV=COMP[3].v,TV=COMP[4].v;
+const WR=[-.6,.9,.7],WT=[.2,-.28,-.2];
+const sig=x=>1/(1+Math.exp(-x));
+function sinus(rr,t1){const q=[];for(let t=200-rr;t<t1+rr;t+=rr)q.push(t);return{p:q.map(t=>t-110),q}}
+function maker(lead,ev,o={}){
+  const d=L[lead].d,pv=dot(d,PV)*(o.pk??1),qv=dot(d,QV),rv=dot(d,RV),sv=dot(d,SV),tv=dot(d,TV)*(o.tk??1),ts=40*(o.ts??1);
+  const wr=dot(d,WR),ws=dot(d,[.24,.36,.28])*-1,wt=dot(d,WT),st=(o.st||{})[lead]||0;
+  return t=>{let v=0;
+    for(const p of ev.p){if(Math.abs(t-p)<120)v+=pv*gs(t,p,22)}
+    for(const q of ev.q){const x=t-q;if(x<-80||x>700)continue;
+      if(o.wide){v+=wr*gs(x,70,28)+ws*gs(x,140,30)+wt*gs(x,330,55)}
+      else{v+=qv*gs(x,15,8)+rv*gs(x,40,10)+sv*gs(x,65,9)+tv*gs(x,230,ts);if(st)v+=st*sig((x-82)/5)*sig((330-x)/28)}}
+    if(o.noise)v+=o.noise(t);return v}}
+const AFRR=[620,470,760,540,900,450,700,520,830,600,480,740];
+function afib(t1){const q=[];let t=150;let i=0;while(t<t1+900){q.push(t);t+=AFRR[i++%AFRR.length]}return{p:[],q}}
+const vf=t=>.55*Math.sin(2*Math.PI*t/190+.6*Math.sin(t/650))*(.55+.45*Math.sin(t/820))+.22*Math.sin(2*Math.PI*t/133+1.3)+.12*Math.sin(2*Math.PI*t/97);
+const STI={II:.22,III:.3,aVF:.26,aVL:-.16,I:-.06},STA={V1:.18,V2:.34,V3:.36,V4:.26,V5:.1,II:-.06,III:-.08,aVF:-.07};
+const PATS=[
+ {k:'nsr',ab:'NSR',en:'Normal Sinus Rhythm',one:'竇房結正常指揮，每個 P 波後面接一個窄 QRS，間隔整齊。',n:'正常竇性節律',kind:'strip',ev:t1=>sinus(800,t1),o:{},five:['約 75 次/分','規則','有，每個 P 後都有 QRS','窄','正常'],
+  what:'所有判讀的起點：竇房結發號施令，每個 P 波後面接一個窄 QRS，間隔整齊，心跳 60–100。',why:'先把正常的樣子記熟，其他異常都是「哪裡跟它不一樣」。',act:'無需處置。'},
+ {k:'af',ab:'AFib',en:'Atrial Fibrillation',one:'沒有 P 波，心跳完全不規則。',n:'心房顫動',kind:'strip',ev:afib,o:{noise:t=>.045*(Math.sin(2*Math.PI*t/151)+.7*Math.sin(2*Math.PI*t/109+1)+.5*Math.sin(2*Math.PI*t/173+2))},five:['不一定，常 100 以上','完全不規則','沒有，基線細碎抖動','窄','—'],
+  what:'找不到 P 波，基線是細碎的抖動；R–R 間隔長短完全沒有規律。',why:'心房裡很多地方同時亂放電（每分鐘 350 次以上），心房只會顫抖、不會收縮。房室結隨機放一部分訊號下去，所以心室跳得忽快忽慢。',act:'評估是否穩定（血壓、意識、胸痛）。心房血流停滯容易形成血栓，是中風的重要原因。不穩定時需要高級救護處理。'},
+ {k:'vt',ab:'VT',en:'Ventricular Tachycardia',one:'又快又寬的 QRS，排得很整齊。',n:'心室頻脈',kind:'strip',ev:t1=>{const q=[];for(let t=100;t<t1+400;t+=330)q.push(t);return{p:[],q}},o:{wide:1},five:['約 180 次/分','規則','看不到','寬（> 3 小格）','—'],
+  what:'一連串又寬又大的 QRS，排得整整齊齊，速度很快，看不到 P 波。',why:'心室自己的某一點搶走指揮權，電不經過高速公路，而是在心室肌肉裡慢慢擴散，所以 QRS 變寬。心跳太快，心室來不及裝血，輸出量大減。',act:'先摸脈搏。沒有脈搏就是心跳停止：立即 CPR 並用 AED，這是 AED 會建議電擊的節律。有脈搏但不穩定，同樣是緊急狀況。'},
+ {k:'vf',ab:'VF',en:'Ventricular Fibrillation',one:'找不到 QRS，只有亂波，等於心跳停止。',n:'心室顫動',kind:'strip',fn:()=>vf,five:['無法計算','完全混亂','沒有','沒有 QRS','—'],
+  what:'找不到任何 P 波或 QRS，只有大小、形狀都不規則的亂波。',why:'整個心室的細胞各自亂放電，心肌只是在抖動，完全沒有把血打出去。',act:'這就是心跳停止。立即 CPR，AED 到場馬上電擊；每延遲一分鐘，存活率都在下降。'},
+ {k:'chb',ab:'3° AVB',en:'Third-degree AV Block，又稱 CHB（Complete Heart Block）',one:'P 波和 QRS 各跳各的，彼此沒有關係。',n:'三度房室阻滯',kind:'strip',ev:t1=>{const p=[],q=[];for(let t=80;t<t1+700;t+=700)p.push(t);for(let t=420;t<t1+1500;t+=1450)q.push(t);return{p,q}},o:{},five:['心房約 86、心室約 41','兩者各自規則','有，但和 QRS 無關','窄（本例）','—'],
+  what:'P 波規律地出現，QRS 也規律地出現，但兩者完全對不上：有的 P 落在 QRS 裡、有的後面什麼都沒接。',why:'房室結完全斷線，心房的訊號傳不下去。心室只好靠下方的備用節律點自己跳，所以又慢又和 P 波無關。',act:'心跳過慢可能導致昏厥、休克。需要持續監測並盡快送醫，可能需要體外節律器。'},
+ {k:'inf',ab:'Inferior STEMI',en:'ST-Elevation Myocardial Infarction，ST 段抬高型心肌梗塞',one:'II、III、aVF 的 ST 段抬高，心臟下壁正在梗塞。',n:'下壁 STEMI',kind:'12',o:{st:STI},hot:['II','III','aVF'],rec:['aVL','I'],five:['約 75 次/分','規則','有','窄','II、III、aVF 抬高'],
+  what:'II、III、aVF 三個看下壁的導程，ST 段都往上抬，和 T 波連成一個弧形。aVL 反而往下壓（對側變化）。',why:'STEMI 代表一條冠狀動脈完全塞住、心肌正在壞死。供應心臟下壁的血管（多為右冠狀動脈 RCA）塞住，那面牆的心肌受損，電位在 ST 段就不再回到基線。從對面看的 aVL，就看到反方向的變化。',act:'盡早傳送 12 導程心電圖並送往能做心導管的醫院。下壁梗塞可能合併右心室梗塞，血壓偏低時要特別小心硝化甘油。'},
+ {k:'ant',ab:'Anterior STEMI',en:'ST-Elevation Myocardial Infarction，ST 段抬高型心肌梗塞',one:'V1–V4 的 ST 段抬高，心臟前壁正在梗塞。',n:'前壁 STEMI',kind:'12',o:{st:STA},hot:['V1','V2','V3','V4'],rec:['II','III','aVF'],five:['約 75 次/分','規則','有','窄','V1–V4 抬高'],
+  what:'V1 到 V4 的 ST 段明顯抬高，V2、V3 最明顯。',why:'左前降支 LAD 塞住。它供應心臟前壁和中隔，範圍最大，所以前壁梗塞特別容易引發休克和致命心律不整。',act:'和所有 STEMI 一樣：時間就是心肌。盡早通報、傳送心電圖、送往能做心導管的醫院，並準備好 AED。'},
+ {k:'hk',ab:'Hyper-K',en:'Hyperkalemia，血中鉀離子 K⁺ 過高',one:'T 波又高又尖。',n:'高血鉀',kind:'12',o:{tk:2.6,ts:.55,pk:.6},hot:['II','V2','V3','V4'],rec:[],five:['約 75 次/分','規則','變小','早期仍窄','T 波高尖'],
+  what:'T 波變得又高又尖、左右對稱、底部窄，胸前導程最明顯；P 波變小。',why:'血中鉀離子太高，讓細胞的「充電」（復極化）變快變急，T 波就被拉成尖帳篷狀。再嚴重下去 QRS 會變寬，最後可能變成心室顫動。',act:'常見於腎衰竭，以及肢體長時間受壓後解除的擠壓症候群。看到高尖 T 波要提高警覺、持續監測並盡快送醫。'}
+];
+let pat='nsr',prevK='';
+$('#pats').innerHTML=PATS.map(x=>`<button class="chip" data-k="${x.k}" aria-pressed="false">${x.n}${x.ab.includes('STEMI')?'':` <span class="mono" style="font-size:13px">${x.ab}</span>`}</button>`).join('');
+const ORDER=['I','aVR','V1','V4','II','aVL','V2','V5','III','aVF','V3','V6'];
+$('#g4').innerHTML=ORDER.map(n=>`<button class="cell" data-l="${n}" style="--c:${COL[L[n].t]}" tabindex="-1" aria-label="導程 ${n}"><svg class="paper"></svg><span>${n}</span></button>`).join('');
+function draw4(){
+  const P=PATS.find(x=>x.k===pat),gh=$('#ghost').checked;
+  if(P.kind==='strip'){
+    const W=$('#w4').clientWidth,t1=W<600?3000:6000,ev=P.ev?P.ev(t1):null,fn=P.fn?P.fn():maker('II',ev,P.o);
+    paper($('#p4'),{t0:0,t1,mv0:-1,mv1:1.5,fn,ghost:gh&&pat!=='nsr'?maker('II',sinus(800,t1)):null,hl:[]});
+  }else{
+    let mn=-1.5,mx=1.5;
+    for(const c of document.querySelectorAll('#g4 .cell')){const n=c.dataset.l;c.classList.toggle('hot',P.hot.includes(n));
+      paper(c.firstElementChild,{t0:-40,t1:760,mv0:mn,mv1:mx,gain:5,fn:maker(n,sinus(800,800),P.o),ghost:gh?maker(n,sinus(800,800)):null,hl:[]})}
+  }
+}
+function select4(k){pat=k;const P=PATS.find(x=>x.k===k);
+  for(const c of document.querySelectorAll('#pats .chip'))c.setAttribute('aria-pressed',c.dataset.k===k);
+  if(P.kind!==(PATS.find(x=>x.k===prevK)||{}).kind)$('#ghost').checked=P.kind!=='strip';prevK=k;$('#w4').hidden=P.kind!=='strip';$('#g4').hidden=P.kind==='strip';
+  $('#pcap').textContent=P.kind==='strip'?'導程 II 節律條，每一大格 0.2 秒':`紅框是異常的導程${P.rec.length?'；'+P.rec.join('、')+' 可見對側變化':''}`;
+  const Q=['心跳多快','規律嗎','有 P 波嗎','QRS 寬窄','ST 段／T 波'];
+  $('#five').innerHTML=P.five.map((v,i)=>`<div class="fact"><div class="k">${i+1}. ${Q[i]}</div><div class="v">${v}</div></div>`).join('');
+  $('#d4').innerHTML=`<h3 style="font-size:20px">${P.n}　<span class="abbr">${P.ab}</span></h3><div class="en">${P.en}</div><p class="one">${P.one}</p><dl><dt>看到什麼</dt><dd>${P.what}</dd><dt>為什麼</dt><dd>${P.why}</dd><dt>現場重點</dt><dd>${P.act}</dd></dl>`;
+  draw4();
+}
+$('#pats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)select4(b.dataset.k)});
+$('#ghost').addEventListener('change',draw4);
+select4('nsr');watch($('#m4 .panel'),draw4);
+
+}
+</script>
+</body>
+</html>
