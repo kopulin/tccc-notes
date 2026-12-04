@@ -62,6 +62,17 @@ export default defineConfig({
           { text: '16｜文件記錄', link: '/chapters/16-documentation' },
           { text: '17｜參考附錄', link: '/chapters/17-appendix' },
         ]
+      },
+      {
+        text: '內科急症與延伸照護',
+        items: [
+          { text: '18｜傷口照護與敷料選擇（撰寫中）', link: '/chapters/18-wound-care' },
+          { text: '19｜低血糖（撰寫中）', link: '/chapters/19-hypoglycemia' },
+          { text: '20｜中風識別與處置（撰寫中）', link: '/chapters/20-stroke' },
+          { text: '21｜急性冠心症（撰寫中）', link: '/chapters/21-acs' },
+          { text: '22｜12 導程心電圖判讀', link: '/chapters/22-ecg' },
+          { text: '23｜恙蟲病（撰寫中）', link: '/chapters/23-scrub-typhus' },
+        ]
       }
     ],
 

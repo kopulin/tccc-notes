@@ -9,6 +9,7 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { date: '2026-12-04', chapter: '22｜12 導程心電圖判讀', link: '/chapters/22-ecg', content: '新增心電圖章節：電的傳導路徑、心跳波形、12 導程觀察角度與九種常見異常，每節附互動圖解；側欄與首頁補上 18–23 章（未完成章節標示撰寫中）' },
   { date: '2026-10-24', chapter: '14｜PCC — 延長傷患照護', link: '/chapters/14-pcc', content: '新增 14.8 損害控制復甦：輸血觸發、目標血壓與 TBI 差異、血品選擇、補鈣、輸血反應觀察，進階內容收在摺疊區塊（新鮮全血與步行血庫、備血量估算、預期管理）' },
   { date: '2026-10-14', chapter: '11｜W — 傷口管理', link: '/chapters/11-wound', content: '燒傷基本處置新增保鮮膜覆蓋的即造做法' },
   { date: '2026-10-14', chapter: '04｜M — 大量止血控制', link: '/chapters/04-massive-bleeding', content: '新增快速／精確掃血、止血紗布機制比較、填塞與加壓包紮補充、大面積破片傷處理' },
