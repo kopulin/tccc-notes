@@ -328,3 +328,4 @@ git push -u origin main
 | 2026-12-04 | 心電圖原型改寫成 Vue 元件（theme/components/ecg/），Ch.22 文字搬回 md、移除 iframe；仍在 feat/ecg-prototype 分支 |
 | 2026-12-04 | 心電圖元件整合 Gemini 版優點：校準方波、ST 抬高（紅）／對側壓低（橘）標色、解剖區域篩選、常見異常點導程放大、新增側壁 STEMI（只改 theme/components/ecg/，未動 22-ecg.md 文字）；參考檔在專案檔案區 ecg-prototype/reference-gemini/ |
 | 2026-12-04 | 合併上線 main；18–23 章依主題重排：19 胸痛與急性冠心症、20 心電圖（原 22-ecg.md → 20-ecg.md，小節 22.x → 20.x）、21 中風、22 低血糖；舊網址 22-ecg.html 用 public/chapters/22-ecg.html 轉址；側欄與首頁列出 18–23，未完成章節標示撰寫中 |
+| 2026-12-04 | 首頁章節卡片依側欄分組分區顯示（theme/components/HomeChapters.vue）；章節清單集中到 docs/.vitepress/chapters.ts，側欄與首頁共用，新增章節只改這裡 |
