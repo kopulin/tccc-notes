@@ -8,6 +8,7 @@
 }
 .dark .ecg{--warn:#ff9a4d;--zap:#ff8389;--paper:#1d1517;--gmi:#352428;--gma:#6a3b42;--trace:#f4f4f4;--chamber:#2e2628;--act:#a2191f}
 .ecg *{box-sizing:border-box;min-width:0}
+.ecg [hidden]{display:none!important}
 .ecg svg text{font-family:inherit}
 .ecg button{font:inherit;color:inherit;cursor:pointer}
 .ecg button:focus-visible,.ecg [tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
