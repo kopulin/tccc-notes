@@ -85,22 +85,22 @@ features:
     title: 18｜傷口照護與敷料選擇（撰寫中）
     details: PCC 延長照護與民間自主情境的傷口評估、換藥流程與敷料選擇
     link: /chapters/18-wound-care
-  - icon: { src: '/icons/Drop.svg' }
-    title: 19｜低血糖（撰寫中）
-    details: 低血糖的辨識、現場評估與緊急處置流程
-    link: /chapters/19-hypoglycemia
-  - icon: { src: '/icons/TBI.svg' }
-    title: 20｜中風識別與處置（撰寫中）
-    details: 缺血性與出血性中風的現場辨識（FAST / BE-FAST）與緊急處置原則
-    link: /chapters/20-stroke
   - icon: { src: '/icons/Heart.svg' }
-    title: 21｜急性冠心症（撰寫中）
-    details: 心肌梗塞與主動脈剝離的症狀鑑別、現場評估與緊急處置原則
-    link: /chapters/21-acs
+    title: 19｜胸痛與急性冠心症（撰寫中）
+    details: 胸痛鑑別、心肌梗塞與主動脈剝離的症狀比較、現場評估與緊急處置原則
+    link: /chapters/19-acs
   - icon: { src: '/icons/ECG.svg' }
-    title: 22｜12 導程心電圖判讀
+    title: 20｜12 導程心電圖判讀
     details: 電的傳導路徑、心跳波形、12 個導程的觀察角度與常見異常，搭配互動圖解
-    link: /chapters/22-ecg
+    link: /chapters/20-ecg
+  - icon: { src: '/icons/TBI.svg' }
+    title: 21｜中風識別與處置（撰寫中）
+    details: 缺血性與出血性中風的現場辨識（FAST / BE-FAST）與緊急處置原則
+    link: /chapters/21-stroke
+  - icon: { src: '/icons/Drop.svg' }
+    title: 22｜低血糖（撰寫中）
+    details: 低血糖的辨識、現場評估與緊急處置流程
+    link: /chapters/22-hypoglycemia
   - icon: { src: '/icons/Bugs.svg' }
     title: 23｜恙蟲病（撰寫中）
     details: 流行病學、症狀辨識與處置原則，適用於野外作業與訓練環境
