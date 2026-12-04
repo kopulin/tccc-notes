@@ -1,0 +1,121 @@
+/* 12 導程心電圖互動元件（Ch.22）— 顏色跟隨網站 Carbon 主題與深色模式 */
+.ecg{
+  --bg:var(--vp-c-bg);--ink:var(--vp-c-text-1);--mute:var(--vp-c-text-2);--line:var(--vp-c-divider);
+  --surf:var(--vp-c-bg-soft);--brand:var(--vp-c-brand-1);--brand-soft:var(--vp-c-brand-soft);
+  --zap:#da1e28;--paper:#fff7f7;--gmi:#f7d3d6;--gma:#eaa0a6;--trace:#161616;--chamber:#f2e6e7;--act:#ffb3b8;
+  --inf:#8a3ffc;--lat:#1192e8;--sep:#009d9a;--ant:#ee5396;--avr:#8d8d8d;
+  container-type:inline-size;margin:20px 0 28px;color:var(--ink);font-size:15px;line-height:1.6
+}
+.dark .ecg{--zap:#ff8389;--paper:#1d1517;--gmi:#352428;--gma:#6a3b42;--trace:#f4f4f4;--chamber:#2e2628;--act:#a2191f}
+.ecg *{box-sizing:border-box;min-width:0}
+.ecg svg text{font-family:inherit}
+.ecg button{font:inherit;color:inherit;cursor:pointer}
+.ecg button:focus-visible,.ecg [tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ecg input[type=range]{width:100%;accent-color:var(--brand);height:44px}
+/* 重設 VitePress 文章樣式，避免撐開元件內的標題與段落 */
+.vp-doc .ecg h3{margin:0 0 6px;padding:0;border:0;font-size:17px;line-height:1.4;letter-spacing:0}
+.vp-doc .ecg p{margin:0;line-height:1.6}
+.vp-doc .ecg dl,.vp-doc .ecg dd{margin:0}
+.vp-doc .ecg .desc p+p{margin-top:6px}
+.ecg .panel{background:var(--surf);padding:20px;display:grid;gap:20px}
+.ecg .cols{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+.ecg .cap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.ecg .mono{font-family:'IBM Plex Mono',monospace}
+.ecg .paper{display:block;width:100%;background:var(--paper)}
+.ecg .paper .mi{stroke:var(--gmi);stroke-width:1}
+.ecg .paper .ma{stroke:var(--gma);stroke-width:1}
+.ecg .paper .gh{fill:none;stroke:var(--brand);stroke-width:2.5;opacity:.75}
+.ecg .ghk{color:var(--brand);font-weight:600}
+.ecg .abbr{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--brand);font-weight:600}
+.ecg .en{font-size:14px;color:var(--mute)}
+.ecg .one{font-size:17px;font-weight:600;margin:6px 0 12px!important}
+.ecg .paper .tr{fill:none;stroke:var(--trace);stroke-width:2;stroke-linejoin:round}
+.ecg .paper .hl{fill:none;stroke:var(--brand);stroke-width:3.5;stroke-linejoin:round}
+.ecg .paper .hb{fill:var(--brand-soft)}
+.ecg .paper .mk{stroke:var(--zap);stroke-width:2}
+.ecg .paper .br{stroke:var(--brand);stroke-width:2;fill:none}
+.ecg .paper .bt{fill:var(--brand);font-size:14px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+.ecg .steps{display:grid;gap:2px}
+.ecg .step{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--bg);border:0;border-left:3px solid transparent;padding:10px 12px;min-height:44px}
+.ecg .step .n{font-family:'IBM Plex Mono',monospace;color:var(--mute);font-size:13px}
+.ecg .step .w{font-size:13px;color:var(--mute)}
+.ecg .step[aria-pressed=true]{border-left-color:var(--brand);background:var(--brand-soft)}
+.ecg .step[aria-pressed=true] .w{color:var(--brand);font-weight:600}
+.ecg .desc{background:var(--bg);padding:14px 16px;min-height:96px}
+.ecg .desc p{margin:0}
+.ecg .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ecg .btn{background:var(--brand);color:#fff;border:0;padding:10px 18px;min-height:44px}
+.ecg .btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.ecg .heart{width:100%;height:auto;max-height:380px;display:block}
+.ecg .heart .ch{fill:var(--chamber);stroke:var(--gma);stroke-width:1.5;transition:fill .25s}
+.ecg .heart .ring{stroke:var(--mute);stroke-width:3;stroke-dasharray:6 4}
+.ecg .heart .sep{stroke:var(--surf);stroke-width:9;fill:none}
+.ecg .heart .cd{fill:none;stroke:var(--gma);stroke-width:3;stroke-linecap:round;transition:stroke .2s}
+.ecg .heart .nd{fill:var(--gma);transition:fill .2s}
+.ecg .heart text{font-size:13px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--chamber);stroke-width:4px}
+.ecg .heart .out{stroke:var(--surf)}
+.ecg [data-s=sa] .sa,.ecg [data-s=av] .av{fill:var(--zap)}
+.ecg [data-s=atria] .pa,.ecg [data-s=vent] .vc{stroke:var(--zap)}
+.ecg [data-s=atria] .atr,.ecg [data-s=av] .atr,.ecg [data-s=vent] .ven,.ecg [data-s=plateau] .ven{fill:var(--act)}
+.ecg [data-s=repol] .ven{fill:color-mix(in srgb,var(--act) 40%,var(--chamber))}
+.ecg .chips{display:flex;flex-wrap:wrap;gap:6px}
+.ecg .chip{background:var(--bg);border:1px solid var(--line);padding:8px 12px;min-height:44px}
+.ecg .chip[aria-pressed=true]{border-color:var(--brand);color:var(--brand);font-weight:600;background:var(--brand-soft)}
+.ecg .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px}
+.ecg .fact{background:var(--bg);padding:12px 14px}
+.ecg .fact .k{font-size:13px;color:var(--mute)}
+.ecg .fact .v{font-size:22px;font-weight:600;white-space:nowrap}
+.ecg .fact .v small{font-size:14px;font-weight:400;color:var(--mute)}
+.ecg .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.ecg .torso{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.ecg .torso .body{fill:var(--chamber);stroke:var(--gma)}
+.ecg .torso .hrt{fill:var(--act);opacity:.55}
+.ecg .torso .el circle{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}
+.ecg .torso .el text{font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.ecg .torso .el{cursor:pointer}
+.ecg .torso .el.on circle{fill:var(--brand);stroke:var(--brand)}
+.ecg .torso .el.on text{fill:#fff}
+.ecg .torso .gnd circle{stroke-dasharray:3 2}
+.ecg .torso .gnd{cursor:default}
+.ecg .view{display:block;width:100%;height:260px}
+.ecg .view .ax{stroke:var(--line);stroke-width:1.5}
+.ecg .view .neg{stroke:var(--line);stroke-dasharray:4 4}
+.ecg .view .on{stroke:var(--brand);stroke-width:4}
+.ecg .view .vc{stroke:var(--zap);stroke-width:3}
+.ecg .view text{font-size:13px;fill:var(--mute);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ecg .view text.on{fill:var(--brand);font-weight:600;stroke-width:4px;stroke:var(--bg)}
+.ecg .view text.vt{fill:var(--zap)}
+.ecg .view .rim{fill:none;stroke:var(--line)}
+.ecg .lhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.ecg .lname{font-size:34px;font-weight:600;line-height:1}
+.ecg .tag{font-size:13px;padding:2px 8px;color:#fff}
+.ecg .grid12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ecg .cell{position:relative;border:0;padding:0;background:var(--paper);outline-offset:1px;border-bottom:4px solid var(--c)}
+.ecg .cell[aria-pressed=true]{outline:2px solid var(--brand)}
+.ecg .cell span{position:absolute;left:5px;top:3px;font-size:13px;font-weight:600;background:var(--paper);padding:0 3px}
+.ecg .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.ecg .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.ecg .rule{background:var(--bg);padding:14px 16px;border-left:3px solid var(--zap)}
+.ecg .rule p{margin:0}
+.ecg .pat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.ecg .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.ecg .five .fact .v{font-size:16px;white-space:normal;line-height:1.35;margin-top:2px}
+.ecg .cell.hot{outline:2px solid var(--zap);outline-offset:-2px}
+.ecg .cell.hot span{color:var(--zap)}
+.ecg .tog{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ecg .tog input{width:20px;height:20px;accent-color:var(--brand)}
+.ecg .alert{border-left:3px solid var(--zap);background:var(--bg);padding:12px 16px}
+.ecg .alert p{margin:0}
+.ecg .desc dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.ecg .desc dt{font-weight:600;white-space:nowrap}
+.ecg .desc dd{margin:0}
+@container (max-width:720px){
+  .ecg .cols{grid-template-columns:minmax(0,1fr)}
+  .ecg .panel{padding:14px}
+  .ecg .lname{font-size:28px}
+  .ecg .five{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .ecg .desc dl{grid-template-columns:1fr}
+  .ecg .desc dd{margin-bottom:6px}
+}
+@container (max-width:420px){.ecg .grid12{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.ecg *{transition:none!important}}

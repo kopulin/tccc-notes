@@ -8,6 +8,29 @@
 
 ---
 
+## [2026-12-04] Session｜心電圖原型 B 階段：改寫成 Vue 元件（尚未上線）
+
+> ⚠️ **仍在 `feat/ecg-prototype` 分支，尚未合併到 main，網站沒有上線。**
+
+### 完成項目
+- 四個互動區改寫成 Vue 元件，放在 `docs/.vitepress/theme/components/ecg/`：
+  - `EcgConduction.vue`（22.1 傳導路徑）、`EcgWaveform.vue`（22.2 波形拆解）、`EcgLeads.vue`（22.3 12 導程）、`EcgAbnormal.vue`（22.4 常見異常）
+  - `model.js`：心臟電向量模型與心電圖紙繪製（共用）；`modules.js`：各互動區的行為；`ecg.css`：元件樣式
+- `theme/index.ts` 全域註冊元件，任何 md 都能直接寫 `<EcgLeads />` 等標籤
+- `22-ecg.md`：說明文字從 HTML 搬回 markdown（表格維持 HTML `<table>` 慣例），每節文字後面接對應元件；移除 iframe
+- 元件顏色改吃網站變數（`--vp-c-*`），網站深色模式切換時會跟著變；版面用 container query，在文章欄寬內自動改成上下排列
+- 本機建置通過，桌機、手機、深色模式截圖確認過
+
+### 注意
+- `docs/public/prototypes/ecg/index.html` 的獨立版保留，可直接用瀏覽器開；之後若修改內容，**以 Vue 元件版為主**，獨立版不一定同步
+- 文字內容要改：直接改 `22-ecg.md`；互動區裡的說明（步驟、異常狀況的解釋）在 `modules.js` 裡的 STEPS / SEGS / PATS 陣列
+
+### 下一步 To-Do
+- [ ] 設計師在本機 `npm run docs:dev` 試用 Ch.22
+- [ ] 決定上線時：合併到 main，並決定是否把 Ch.22 加進 sidebar、status 改 published
+
+---
+
 ## [2026-12-03] Session｜Ch.22 心電圖互動原型（尚未上線）
 
 > ⚠️ **目前狀態：只在 `feat/ecg-prototype` 分支，尚未合併到 main，網站沒有上線。**（設計師決定先留在分支）
@@ -302,3 +325,4 @@ git push -u origin main
 | 2026-06-01 | 本機 git 環境重設：tccc-notes 從上層 Projects repo 分離，重新 clone 為獨立 repo，remote 指向 kopulin/tccc-notes.git |
 | 2026-06-01 | 新增「內科急症 / 延伸照護」群組規劃（Ch.18–23）；建立 6 個 draft md 骨架；確立三 AI 分工策略（Gemini 文字、ChatGPT 圖片、Claude Code 寫入） |
 | 2026-12-03 | Ch.22 新增 12 導程心電圖互動原型（docs/public/prototypes/ecg/），iframe 嵌入；僅在 feat/ecg-prototype 分支，尚未合併上線 |
+| 2026-12-04 | 心電圖原型改寫成 Vue 元件（theme/components/ecg/），Ch.22 文字搬回 md、移除 iframe；仍在 feat/ecg-prototype 分支 |
