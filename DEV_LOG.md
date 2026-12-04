@@ -326,3 +326,4 @@ git push -u origin main
 | 2026-06-01 | 新增「內科急症 / 延伸照護」群組規劃（Ch.18–23）；建立 6 個 draft md 骨架；確立三 AI 分工策略（Gemini 文字、ChatGPT 圖片、Claude Code 寫入） |
 | 2026-12-03 | Ch.22 新增 12 導程心電圖互動原型（docs/public/prototypes/ecg/），iframe 嵌入；僅在 feat/ecg-prototype 分支，尚未合併上線 |
 | 2026-12-04 | 心電圖原型改寫成 Vue 元件（theme/components/ecg/），Ch.22 文字搬回 md、移除 iframe；仍在 feat/ecg-prototype 分支 |
+| 2026-12-04 | 心電圖元件整合 Gemini 版優點：校準方波、ST 抬高（紅）／對側壓低（橘）標色、解剖區域篩選、常見異常點導程放大、新增側壁 STEMI（只改 theme/components/ecg/，未動 22-ecg.md 文字）；參考檔在專案檔案區 ecg-prototype/reference-gemini/ |

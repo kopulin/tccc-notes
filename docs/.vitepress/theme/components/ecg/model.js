@@ -30,9 +30,13 @@ function paper(svg,o){
   for(let k=Math.ceil(-y0/p);y0+k*p<=H;k++){const y=y0+k*p,ma=k%5===0;if(ma||p>=5)s+=`<line class="${ma?'ma':'mi'}" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`}
   const F=o.fn||(t=>lv(o.lead,t,o.rr));
   const pts=(a,b,fn=F)=>{let d='';for(let x=Math.max(0,X(a));x<=Math.min(W,X(b));x+=1){const t=o.t0+x/(.025*p);d+=(d?'L':'M')+x.toFixed(1)+','+Y(fn(t)).toFixed(1)}return d};
-  if(o.ghost)s+=`<path class="gh" d="${pts(o.t0,o.t1,o.ghost)}"/>`;
   for(const [a,b] of o.hl||[])for(let k=Math.floor(o.t0/o.rr)-1;k*o.rr<o.t1;k++)s+=`<rect class="hb" x="${X(k*o.rr+a)}" y="0" width="${X(k*o.rr+b)-X(k*o.rr+a)}" height="${H}"/>`;
-  s+=`<path class="tr" d="${pts(o.t0,o.t1)}"/>`;
+  let ts=o.t0;
+  if(o.cal){/* 校準方波：1 mV 高（半增益時只有一半），真實報告每格開頭都有 */
+    const cw=Math.min(200,(o.t1-o.t0)*.12),a=o.t0+30,b=a+cw;ts=b+30;
+    s+=`<path class="cal" d="M${X(o.t0)},${Y(0)}H${X(a)}V${Y(1)}H${X(b)}V${Y(0)}H${X(ts)}"/>`;}
+  if(o.ghost)s+=`<path class="gh" d="${pts(ts,o.t1,o.ghost)}"/>`;
+  s+=`<path class="tr${o.trc?' '+o.trc:''}" d="${pts(ts,o.t1)}"/>`;
   for(const [a,b] of o.hl||[])for(let k=Math.floor(o.t0/o.rr)-1;k*o.rr<o.t1;k++){const d=pts(k*o.rr+a,k*o.rr+b);if(d)s+=`<path class="hl" d="${d}"/>`}
   const g={X,Y,W,H,p};if(o.extra)s+=o.extra(g);
   svg.innerHTML=s;return g;
@@ -58,5 +62,10 @@ const AFRR=[620,470,760,540,900,450,700,520,830,600,480,740];
 function afib(t1){const q=[];let t=150;let i=0;while(t<t1+900){q.push(t);t+=AFRR[i++%AFRR.length]}return{p:[],q}}
 const vf=t=>.55*Math.sin(2*Math.PI*t/190+.6*Math.sin(t/650))*(.55+.45*Math.sin(t/820))+.22*Math.sin(2*Math.PI*t/133+1.3)+.12*Math.sin(2*Math.PI*t/97);
 const STI={II:.22,III:.3,aVF:.26,aVL:-.16,I:-.06},STA={V1:.18,V2:.34,V3:.36,V4:.26,V5:.1,II:-.06,III:-.08,aVF:-.07};
+const STL={I:.24,aVL:.28,V5:.24,V6:.22,II:-.08,III:-.18,aVF:-.13};
+/* 解剖區域篩選：其餘導程變淡 */
+const REGIONS=[['all','全部'],['inf','下壁'],['sep','中隔'],['ant','前壁'],['lat','側壁'],['avr','aVR']];
+const stClass=v=>v>=.1?'up':v<=-.05?'dn':'';
+const boxes=v=>(Math.round(Math.abs(v)*20)/2).toString();
 
-export {gs,COMP,MAIN,vecAt,beat,rad,TER,LEADS,L,dot,lv,bounds,range,paper,watchWidth,COL,PV,QV,RV,SV,TV,WR,WT,sig,sinus,maker,AFRR,afib,vf,STI,STA};
+export {STL,REGIONS,stClass,boxes,gs,COMP,MAIN,vecAt,beat,rad,TER,LEADS,L,dot,lv,bounds,range,paper,watchWidth,COL,PV,QV,RV,SV,TV,WR,WT,sig,sinus,maker,AFRR,afib,vf,STI,STA};

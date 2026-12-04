@@ -1,5 +1,5 @@
 // 四個互動區的行為：每個 init 函式回傳清除函式，元件卸載時呼叫
-import {gs,COMP,MAIN,vecAt,beat,rad,TER,LEADS,L,dot,lv,bounds,range,paper,watchWidth,COL,PV,QV,RV,SV,TV,WR,WT,sig,sinus,maker,AFRR,afib,vf,STI,STA} from './model.js';
+import {STL,REGIONS,stClass,boxes,gs,COMP,MAIN,vecAt,beat,rad,TER,LEADS,L,dot,lv,bounds,range,paper,watchWidth,COL,PV,QV,RV,SV,TV,WR,WT,sig,sinus,maker,AFRR,afib,vf,STI,STA} from './model.js';
 
 export function initConduction(root){
 const $=s=>root.querySelector(s);
@@ -81,9 +81,13 @@ $('#torso').innerHTML=`<circle class="body" cx="150" cy="36" r="24"/><path class
  `<text x="86" y="364" style="font-size:12px;fill:var(--mute);text-anchor:middle">接地</text>`;
 $('#g12').innerHTML=['I','aVR','V1','V4','II','aVL','V2','V5','III','aVF','V3','V6'].map(n=>`<button class="cell" data-l="${n}" aria-pressed="false" style="--c:${COL[L[n].t]}" aria-label="導程 ${n}"><svg class="paper"></svg><span>${n}</span></button>`).join('');
 $('#leg').innerHTML=Object.entries(TER).map(([k,[a,b]])=>`<span><i style="background:${COL[k]}"></i>${a}：${LEADS.filter(l=>l.t===k).map(l=>l.n).join('、')}（${b}）</span>`).join('');
+let reg3='all';
+$('#reg3').innerHTML=REGIONS.map(([k,n])=>`<button class="chip" data-r="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
+function dim3(){for(const c of root.querySelectorAll('#g12 .cell'))c.classList.toggle('dim',reg3!=='all'&&L[c.dataset.l].t!==reg3);for(const b of root.querySelectorAll('#reg3 .chip'))b.setAttribute('aria-pressed',b.dataset.r===reg3)}
+$('#reg3').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){reg3=b.dataset.r;dim3()}});
 function drawMinis(){let mn=0,mx=0;for(const l of LEADS){const[a,b]=range(l.n,800,.5);mn=Math.min(mn,a);mx=Math.max(mx,b)}
-  for(const c of root.querySelectorAll('.cell'))paper(c.firstElementChild,{lead:c.dataset.l,rr:800,t0:-40,t1:760,mv0:mn,mv1:mx,gain:5,hl:[]})}
-function drawBig(){const[a,b]=range(sel,800,.5);paper($('#p3'),{lead:sel,rr:800,t0:-200,t1:1600,mv0:a,mv1:b,hl:[[200,285]]})}
+  for(const c of root.querySelectorAll('.cell'))paper(c.firstElementChild,{lead:c.dataset.l,rr:800,t0:-240,t1:760,mv0:mn,mv1:mx,gain:5,hl:[],cal:1});dim3()}
+function drawBig(){const[a,b]=range(sel,800,.5);paper($('#p3'),{lead:sel,rr:800,t0:-400,t1:1600,mv0:Math.min(a,-.5),mv1:Math.max(b,1),hl:[[200,285]],cal:1})}
 function drawView(){
   const s=$('#view'),W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-34,l=L[sel];let o='';
   const P=(ang,r,fr)=>fr?[cx+r*Math.cos(rad(ang)),cy+r*Math.sin(rad(ang))]:[cx+r*Math.cos(rad(ang)),cy-r*Math.sin(rad(ang))];
@@ -133,13 +137,32 @@ const PATS=[
   what:'II、III、aVF 三個看下壁的導程，ST 段都往上抬，和 T 波連成一個弧形。aVL 反而往下壓（對側變化）。',why:'STEMI 代表一條冠狀動脈完全塞住、心肌正在壞死。供應心臟下壁的血管（多為右冠狀動脈 RCA）塞住，那面牆的心肌受損，電位在 ST 段就不再回到基線。從對面看的 aVL，就看到反方向的變化。',act:'盡早傳送 12 導程心電圖並送往能做心導管的醫院。下壁梗塞可能合併右心室梗塞，血壓偏低時要特別小心硝化甘油。'},
  {k:'ant',ab:'Anterior STEMI',en:'ST-Elevation Myocardial Infarction，ST 段抬高型心肌梗塞',one:'V1–V4 的 ST 段抬高，心臟前壁正在梗塞。',n:'前壁 STEMI',kind:'12',o:{st:STA},hot:['V1','V2','V3','V4'],rec:['II','III','aVF'],five:['約 75 次/分','規則','有','窄','V1–V4 抬高'],
   what:'V1 到 V4 的 ST 段明顯抬高，V2、V3 最明顯。',why:'左前降支 LAD 塞住。它供應心臟前壁和中隔，範圍最大，所以前壁梗塞特別容易引發休克和致命心律不整。',act:'和所有 STEMI 一樣：時間就是心肌。盡早通報、傳送心電圖、送往能做心導管的醫院，並準備好 AED。'},
+ {k:'lat',ab:'Lateral STEMI',en:'ST-Elevation Myocardial Infarction，ST 段抬高型心肌梗塞',one:'I、aVL、V5、V6 的 ST 段抬高，心臟側壁正在梗塞。',n:'側壁 STEMI',kind:'12',o:{st:STL},hot:['I','aVL','V5','V6'],rec:['III','aVF','II'],five:['約 75 次/分','規則','有','窄','I、aVL、V5、V6 抬高'],
+  what:'看側壁的 I、aVL（高側壁）和 V5、V6（低側壁）ST 段抬高；看下壁的 III、aVF 反而往下壓（對側變化）。',why:'多為左迴旋支 LCx 阻塞，高側壁也可能來自左前降支的分支。受損心肌產生的損傷電流朝左上方與左側衝出，正對側壁的導程就看到 ST 抬高。',act:'側壁判讀很依賴 V5、V6 的位置：左前腋線、左腋中線，和 V4 同高，女性貼在乳房下緣。其餘同所有 STEMI：盡早傳送心電圖、送往能做心導管的醫院。'},
  {k:'hk',ab:'Hyper-K',en:'Hyperkalemia，血中鉀離子 K⁺ 過高',one:'T 波又高又尖。',n:'高血鉀',kind:'12',o:{tk:2.6,ts:.55,pk:.6},hot:['II','V2','V3','V4'],rec:[],five:['約 75 次/分','規則','變小','早期仍窄','T 波高尖'],
   what:'T 波變得又高又尖、左右對稱、底部窄，胸前導程最明顯；P 波變小。',why:'血中鉀離子太高，讓細胞的「充電」（復極化）變快變急，T 波就被拉成尖帳篷狀。再嚴重下去 QRS 會變寬，最後可能變成心室顫動。',act:'常見於腎衰竭，以及肢體長時間受壓後解除的擠壓症候群。看到高尖 T 波要提高警覺、持續監測並盡快送醫。'}
 ];
 let pat='nsr',prevK='';
 $('#pats').innerHTML=PATS.map(x=>`<button class="chip" data-k="${x.k}" aria-pressed="false">${x.n}${x.ab.includes('STEMI')?'':` <span class="mono" style="font-size:13px">${x.ab}</span>`}</button>`).join('');
 const ORDER=['I','aVR','V1','V4','II','aVL','V2','V5','III','aVF','V3','V6'];
-$('#g4').innerHTML=ORDER.map(n=>`<button class="cell" data-l="${n}" style="--c:${COL[L[n].t]}" tabindex="-1" aria-label="導程 ${n}"><svg class="paper"></svg><span>${n}</span></button>`).join('');
+$('#g4').innerHTML=ORDER.map(n=>`<button class="cell" data-l="${n}" style="--c:${COL[L[n].t]}" aria-pressed="false" aria-label="放大導程 ${n}"><svg class="paper"></svg><span>${n}</span><b class="bd"></b></button>`).join('');
+let reg4='all',zsel='II';
+$('#reg4').innerHTML=REGIONS.map(([k,n])=>`<button class="chip" data-r="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
+$('#reg4').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){reg4=b.dataset.r;draw4()}});
+$('#g4').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c){zsel=c.dataset.l;draw4()}});
+function zoom4(P,gh){
+  const st=(P.o.st||{})[zsel]||0,fn=maker(zsel,sinus(800,1800),P.o);let mn=0,mx=0;
+  for(let t=0;t<800;t+=4){const v=fn(t);mn=Math.min(mn,v);mx=Math.max(mx,v)}
+  mn=Math.min(-.5,Math.floor((mn-.15)*2)/2);mx=Math.max(1,Math.ceil((mx+.45)*2)/2);
+  paper($('#z4'),{t0:-400,t1:1600,mv0:mn,mv1:mx,fn,ghost:gh?maker(zsel,sinus(800,1800)):null,hl:[],cal:1,trc:stClass(st),extra:g=>{
+    let o='';const y=g.Y(mx)+22,x1=g.X(240),x2=g.X(1040);
+    o+=`<path class="br" d="M${x1},${y+8}V${y}H${x2}V${y+8}"/><text class="bt" x="${(x1+x2)/2}" y="${y-7}" text-anchor="middle">R–R 4 大格 → 300 ÷ 4 = 75 次/分</text>`;
+    if(stClass(st)){const xs=g.X(330),ys=g.Y(st),up=st>0,yl=up?ys-26:ys+30;
+      o+=`<line class="sta ${up?'up':'dn'}" x1="${xs}" y1="${g.Y(0)}" x2="${xs}" y2="${ys}"/><text class="stt ${up?'up':'dn'}" x="${xs+8}" y="${yl}">${up?'▲ ST 抬高':'▼ 對側壓低'} 約 ${boxes(st)} 小格（${boxes(st)} mm）</text>`}
+    return o}});
+  const l=L[zsel],[tn]=TER[l.t];
+  $('#z4cap').textContent=`放大：${zsel} 導程（${tn}）｜${stClass(st)==='up'?`ST 段抬高約 ${boxes(st)} 小格，損傷電流朝向這個導程`:stClass(st)==='dn'?`ST 段壓低約 ${boxes(st)} 小格，是對側變化`:'ST 段沒有明顯偏移'}。點上方任一格可換導程。`;
+}
 function draw4(){
   const P=PATS.find(x=>x.k===pat),gh=$('#ghost').checked;
   if(P.kind==='strip'){
@@ -147,14 +170,18 @@ function draw4(){
     paper($('#p4'),{t0:0,t1,mv0:-1,mv1:1.5,fn,ghost:gh&&pat!=='nsr'?maker('II',sinus(800,t1)):null,hl:[]});
   }else{
     let mn=-1.5,mx=1.5;
-    for(const c of root.querySelectorAll('#g4 .cell')){const n=c.dataset.l;c.classList.toggle('hot',P.hot.includes(n));
-      paper(c.firstElementChild,{t0:-40,t1:760,mv0:mn,mv1:mx,gain:5,fn:maker(n,sinus(800,800),P.o),ghost:gh?maker(n,sinus(800,800)):null,hl:[]})}
+    for(const c of root.querySelectorAll('#g4 .cell')){const n=c.dataset.l,st=(P.o.st||{})[n]||0,k=stClass(st);c.classList.toggle('hot',P.hot.includes(n));
+      c.classList.toggle('dim',reg4!=='all'&&L[n].t!==reg4);c.setAttribute('aria-pressed',n===zsel);
+      const bd=c.querySelector('.bd');bd.className='bd '+k;bd.textContent=k==='up'?'▲ ST 抬高':k==='dn'?'▼ 對側壓低':'';
+      paper(c.firstElementChild,{t0:-240,t1:760,mv0:mn,mv1:mx,gain:5,fn:maker(n,sinus(800,800),P.o),ghost:gh?maker(n,sinus(800,800)):null,hl:[],cal:1,trc:k})}
+    for(const b of root.querySelectorAll('#reg4 .chip'))b.setAttribute('aria-pressed',b.dataset.r===reg4);
+    zoom4(P,gh);
   }
 }
 function select4(k){pat=k;const P=PATS.find(x=>x.k===k);
   for(const c of root.querySelectorAll('#pats .chip'))c.setAttribute('aria-pressed',c.dataset.k===k);
-  if(P.kind!==(PATS.find(x=>x.k===prevK)||{}).kind)$('#ghost').checked=P.kind!=='strip';prevK=k;$('#w4').hidden=P.kind!=='strip';$('#g4').hidden=P.kind==='strip';
-  $('#pcap').textContent=P.kind==='strip'?'導程 II 節律條，每一大格 0.2 秒':`紅框是異常的導程${P.rec.length?'；'+P.rec.join('、')+' 可見對側變化':''}`;
+  if(P.kind!==(PATS.find(x=>x.k===prevK)||{}).kind)$('#ghost').checked=P.kind!=='strip';if(P.kind==='12'&&k!==prevK)zsel=P.hot[0];prevK=k;$('#w4').hidden=P.kind!=='strip';$('#g4').hidden=P.kind==='strip';$('#reg4').hidden=P.kind==='strip';$('#zw4').hidden=P.kind==='strip';
+  $('#pcap').textContent=P.kind==='strip'?'導程 II 節律條，每一大格 0.2 秒':`紅框是異常的導程；紅色波形是 ST 抬高、橘色是對側壓低。點任一格放大檢視`;
   const Q=['心跳多快','規律嗎','有 P 波嗎','QRS 寬窄','ST 段／T 波'];
   $('#five').innerHTML=P.five.map((v,i)=>`<div class="fact"><div class="k">${i+1}. ${Q[i]}</div><div class="v">${v}</div></div>`).join('');
   $('#d4').innerHTML=`<h3 style="font-size:20px">${P.n}　<span class="abbr">${P.ab}</span></h3><div class="en">${P.en}</div><p class="one">${P.one}</p><dl><dt>看到什麼</dt><dd>${P.what}</dd><dt>為什麼</dt><dd>${P.why}</dd><dt>現場重點</dt><dd>${P.act}</dd></dl>`;
