@@ -76,9 +76,9 @@ const ros=[];const watch=(el,fn)=>ros.push(watchWidth(el,fn));let dead=false;
 let sel='II';
 const EL=[['RA',78,110,'aVR'],['LA',222,110,'aVL'],['LL',214,338,'aVF'],['RL',86,338,null],['V1',132,184,'V1'],['V2',160,184,'V2'],['V3',174,209,'V3'],['V4',184,234,'V4'],['V5',212,238,'V5'],['V6',240,242,'V6']];
 const LIMBUSE={I:['RA','LA'],II:['RA','LL'],III:['LA','LL'],aVR:['RA'],aVL:['LA'],aVF:['LL']};
-$('#torso').innerHTML=`<circle class="body" cx="150" cy="36" r="24"/><path class="body" d="M100,70 C80,74 50,84 40,110 C34,150 40,200 50,240 C56,290 60,330 66,372 L234,372 C240,330 244,290 250,240 C260,200 266,150 260,110 C250,84 220,74 200,70 C188,80 112,80 100,70Z"/><path class="hrt" d="M150,190 C140,175 120,185 128,210 C136,235 175,262 200,262 C222,250 232,222 220,205 C210,190 190,192 180,200 C172,188 160,184 150,190Z"/>`+
- EL.map(([n,x,y,l])=>`<g class="el${l?'':' gnd'}" data-l="${l||''}" data-n="${n}" ${l?'tabindex="0" role="button" aria-label="'+n+' 電極"':''}><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y}">${n}</text></g>`).join('')+
- `<text x="86" y="364" style="font-size:12px;fill:var(--mute);text-anchor:middle">接地</text>`;
+$('#torso').setAttribute('viewBox','34 72 232 300');
+$('#torso').innerHTML=`<path class="body" d="M72,82 C110,90 190,90 228,82 C250,86 256,100 256,124 L246,368 L54,368 L44,124 C44,100 50,86 72,82Z"/><path class="clav" d="M86,96 Q118,104 146,98 M154,98 Q182,104 214,96"/><path class="hrt" d="M150,190 C140,175 120,185 128,210 C136,235 175,262 200,262 C222,250 232,222 220,205 C210,190 190,192 180,200 C172,188 160,184 150,190Z"/>`+
+ EL.map(([n,x,y,l])=>`<g class="el${l?'':' gnd'}" data-l="${l||''}" data-n="${n}" ${l?'tabindex="0" role="button" aria-label="'+n+' 電極"':''}><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y}">${n}</text></g>`).join('');
 $('#g12').innerHTML=['I','aVR','V1','V4','II','aVL','V2','V5','III','aVF','V3','V6'].map(n=>`<button class="cell" data-l="${n}" aria-pressed="false" style="--c:${COL[L[n].t]}" aria-label="導程 ${n}"><svg class="paper"></svg><span>${n}</span></button>`).join('');
 $('#leg').innerHTML=Object.entries(TER).map(([k,[a,b]])=>`<span><i style="background:${COL[k]}"></i>${a}：${LEADS.filter(l=>l.t===k).map(l=>l.n).join('、')}（${b}）</span>`).join('');
 let reg3='all';

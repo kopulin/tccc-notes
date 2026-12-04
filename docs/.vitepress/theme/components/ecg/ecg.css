@@ -30,8 +30,8 @@
 .ecg .abbr{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--brand);font-weight:600}
 .ecg .en{font-size:14px;color:var(--mute)}
 .ecg .one{font-size:17px;font-weight:600;margin:6px 0 12px!important}
-.ecg .paper .tr{fill:none;stroke:var(--trace);stroke-width:2;stroke-linejoin:round}
-.ecg .paper .hl{fill:none;stroke:var(--brand);stroke-width:3.5;stroke-linejoin:round}
+.ecg .paper .tr{fill:none;stroke:var(--trace);stroke-width:1.5;stroke-linejoin:round}
+.ecg .paper .hl{fill:none;stroke:var(--brand);stroke-width:2.5;stroke-linejoin:round}
 .ecg .paper .hb{fill:var(--brand-soft)}
 .ecg .paper .mk{stroke:var(--zap);stroke-width:2}
 .ecg .paper .br{stroke:var(--brand);stroke-width:2;fill:none}
@@ -68,17 +68,18 @@
 .ecg .fact .v{font-size:22px;font-weight:600;white-space:nowrap}
 .ecg .fact .v small{font-size:14px;font-weight:400;color:var(--mute)}
 .ecg .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px}
-.ecg .torso{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
-.ecg .torso .body{fill:var(--chamber);stroke:var(--gma)}
-.ecg .torso .hrt{fill:var(--act);opacity:.55}
-.ecg .torso .el circle{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}
-.ecg .torso .el text{font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.ecg .torso{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
+.ecg .torso .body{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.6}
+.ecg .torso .clav{fill:none;stroke:var(--mute);stroke-width:1;opacity:.4}
+.ecg .torso .hrt{fill:var(--act);opacity:.35}
+.ecg .torso .el circle{fill:var(--bg);stroke:var(--mute);stroke-width:1}
+.ecg .torso .el text{font-size:10px;font-weight:500;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
 .ecg .torso .el{cursor:pointer}
 .ecg .torso .el.on circle{fill:var(--brand);stroke:var(--brand)}
 .ecg .torso .el.on text{fill:#fff}
 .ecg .torso .gnd circle{stroke-dasharray:3 2}
 .ecg .torso .gnd{cursor:default}
-.ecg .view{display:block;width:100%;height:260px}
+.ecg .view{display:block;width:100%;height:230px}
 .ecg .view .ax{stroke:var(--line);stroke-width:1.5}
 .ecg .view .neg{stroke:var(--line);stroke-dasharray:4 4}
 .ecg .view .on{stroke:var(--brand);stroke-width:4}
@@ -91,9 +92,9 @@
 .ecg .lname{font-size:34px;font-weight:600;line-height:1}
 .ecg .tag{font-size:13px;padding:2px 8px;color:#fff}
 .ecg .grid12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.ecg .cell{position:relative;border:0;padding:0;background:var(--paper);outline-offset:1px;border-bottom:4px solid var(--c)}
-.ecg .cell[aria-pressed=true]{outline:2px solid var(--brand)}
-.ecg .cell span{position:absolute;left:5px;top:3px;font-size:13px;font-weight:600;background:var(--paper);padding:0 3px}
+.ecg .cell{position:relative;border:0;padding:0;background:var(--paper);outline-offset:1px;border-bottom:2px solid var(--c)}
+.ecg .cell[aria-pressed=true]{outline:1.5px solid var(--brand)}
+.ecg .cell span{position:absolute;left:5px;top:2px;font-size:12px;font-weight:500;background:var(--paper);padding:0 3px}
 .ecg .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
 .ecg .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
 .ecg .rule{background:var(--bg);padding:14px 16px;border-left:3px solid var(--zap)}
@@ -101,7 +102,7 @@
 .ecg .pat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .ecg .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 .ecg .five .fact .v{font-size:16px;white-space:normal;line-height:1.35;margin-top:2px}
-.ecg .cell.hot{outline:2px solid var(--zap);outline-offset:-2px}
+.ecg .cell.hot{outline:1px solid var(--zap);outline-offset:-1px}
 .ecg .cell.hot span{color:var(--zap)}
 .ecg .tog{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
 .ecg .tog input{width:20px;height:20px;accent-color:var(--brand)}
@@ -123,16 +124,16 @@
 
 /* 校準方波、ST 變化標色、區域篩選、放大檢視 */
 .ecg .paper .cal{fill:none;stroke:var(--trace);stroke-width:1.5}
-.ecg .paper .tr.up{stroke:var(--zap);stroke-width:2.4}
-.ecg .paper .tr.dn{stroke:var(--warn);stroke-width:2.4}
+.ecg .paper .tr.up{stroke:var(--zap);stroke-width:1.8}
+.ecg .paper .tr.dn{stroke:var(--warn);stroke-width:1.8}
 .ecg .cell{transition:opacity .2s}
 .ecg .cell.dim{opacity:.22}
-.ecg .cell .bd{position:absolute;right:4px;top:3px;font-size:12px;font-weight:600;background:var(--paper);padding:0 3px}
+.ecg .cell .bd{position:absolute;right:4px;top:2px;font-size:11px;font-weight:500;background:var(--paper);padding:0 3px}
 .ecg .cell .bd:empty{display:none}
 .ecg .cell .bd.up{color:var(--zap)}
 .ecg .cell .bd.dn{color:var(--warn)}
-.ecg .cell[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:1px}
-.ecg .cell.hot[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:-3px}
+.ecg .cell[aria-pressed=true]{outline:1.5px solid var(--brand);outline-offset:1px}
+.ecg .cell.hot[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:-2px}
 .ecg #reg3 .chip,.ecg #reg4 .chip{padding:6px 12px;min-height:40px;font-size:14px}
 .ecg .paper .sta{stroke-width:2;stroke-dasharray:3 3}
 .ecg .paper .sta.up{stroke:var(--zap)}
@@ -141,3 +142,12 @@
 .ecg .paper .stt.up{fill:var(--zap)}
 .ecg .paper .stt.dn{fill:var(--warn)}
 @container (max-width:520px){.ecg .cell .bd{font-size:11px;top:auto;bottom:4px}}
+
+/* 12 導程：左欄窄、波形細線 */
+.ecg .cols.narrow{grid-template-columns:minmax(0,210px) minmax(0,1fr)}
+@container (max-width:560px){.ecg .cols.narrow{grid-template-columns:minmax(0,1fr)}}
+.ecg .cell .paper .tr{stroke-width:1.1}
+.ecg .cell .paper .tr.up,.ecg .cell .paper .tr.dn{stroke-width:1.4}
+.ecg .cell .paper .gh{stroke-width:1.4}
+.ecg .paper .cal{stroke-width:1}
+.ecg .paper .gh{stroke-width:2}

@@ -1,7 +1,7 @@
 <template>
   <div ref="root" class="ecg">
   <div class="panel">
-    <div class="cols">
+    <div class="cols narrow">
       <div>
         <svg class="torso" id="torso" viewBox="0 0 300 380" role="group" aria-label="電極位置，點選切換導程"></svg>
         <p class="cap">肢體電極畫的是監視器常用的貼法（貼在肩膀與下腹）。點電極或右側小圖都能切換。</p>
