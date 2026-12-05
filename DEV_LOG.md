@@ -8,6 +8,20 @@
 
 ---
 
+## [2026-12-05] Session｜心電圖章節正式上線、狀態整理
+
+### 完成項目
+- 確認心電圖章節（原 Ch.22，重排後為 **Ch.20 `20-ecg.md`**）與 Vue 互動元件已合併到 main 並上線：https://kopulin.github.io/tccc-notes/chapters/20-ecg.html
+- 內科章節已依主題重排：19 胸痛與急性冠心症 → 20 心電圖 → 21 中風 → 22 低血糖 → 23 恙蟲病
+- 首頁章節卡片改由 `HomeChapters.vue` 依側欄分組顯示；章節清單集中在 `docs/.vitepress/chapters.ts`（側欄與首頁共用），`draft: true` 會自動加註「撰寫中」
+- Ch.20：移除頂端「[draft] 互動元件測試中」提示，frontmatter `status` 改為 `published`
+
+### 注意
+- 下面 12-03、12-04 兩則寫的「尚未合併、未上線」與「Ch.22」都是當時狀態，現已過時；檔名與章號以本則為準
+- `feat/ecg-prototype` 分支內容已全部在 main 裡，可視需要刪除
+
+---
+
 ## [2026-12-04] Session｜心電圖原型 B 階段：改寫成 Vue 元件（尚未上線）
 
 > ⚠️ **仍在 `feat/ecg-prototype` 分支，尚未合併到 main，網站沒有上線。**
