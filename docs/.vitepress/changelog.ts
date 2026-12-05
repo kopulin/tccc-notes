@@ -9,6 +9,7 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  { date: '2026-12-05', chapter: '20｜12 導程心電圖判讀', link: '/chapters/20-ecg', content: '20.4 胸前貼片順序改為 V1 → V2 → V4 → V3 → V6 → V5（兩頭先貼、中間補），新增逐步貼片互動圖解與常見誤解說明' },
   { date: '2026-12-04', chapter: '20｜12 導程心電圖判讀', link: '/chapters/20-ecg', content: '新增心電圖章節：電的傳導路徑、心跳波形、12 導程觀察角度與九種常見異常，每節附互動圖解；側欄與首頁補上 18–23 章並依主題重排（胸痛與冠心症 → 心電圖 → 中風 → 低血糖），未完成章節標示撰寫中' },
   { date: '2026-10-24', chapter: '14｜PCC — 延長傷患照護', link: '/chapters/14-pcc', content: '新增 14.8 損害控制復甦：輸血觸發、目標血壓與 TBI 差異、血品選擇、補鈣、輸血反應觀察，進階內容收在摺疊區塊（新鮮全血與步行血庫、備血量估算、預期管理）' },
   { date: '2026-10-14', chapter: '11｜W — 傷口管理', link: '/chapters/11-wound', content: '燒傷基本處置新增保鮮膜覆蓋的即造做法' },

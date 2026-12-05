@@ -15,6 +15,9 @@
 - 內科章節已依主題重排：19 胸痛與急性冠心症 → 20 心電圖 → 21 中風 → 22 低血糖 → 23 恙蟲病
 - 首頁章節卡片改由 `HomeChapters.vue` 依側欄分組顯示；章節清單集中在 `docs/.vitepress/chapters.ts`（側欄與首頁共用），`draft: true` 會自動加註「撰寫中」
 - Ch.20：移除頂端「[draft] 互動元件測試中」提示，frontmatter `status` 改為 `published`
+- Ch.20.4 胸前貼片順序改為 V1 → V2 → V4 → V3 → V6 → V5（口訣「兩頭先貼、中間補」），補常見誤解（V2 不在 V1 和 V3 中間）
+- 新增 `EcgPlacement.vue`：胸廓示意圖＋逐步貼片（定位 → V1…V5），每步高亮肋間／參考線／中點輔助線，可點電極或步驟切換、看全部位置；樣式寫在元件內 `<style>`，已在 `theme/index.ts` 註冊
+- 獨立版 `docs/public/prototypes/ecg/index.html` **未**同步這次的貼片互動
 
 ### 注意
 - 下面 12-03、12-04 兩則寫的「尚未合併、未上線」與「Ch.22」都是當時狀態，現已過時；檔名與章號以本則為準
