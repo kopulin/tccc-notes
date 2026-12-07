@@ -31,7 +31,7 @@ export const chapters: ChapterGroup[] = [
       { title: '07｜C — 循環與休克', details: '休克種類、機轉與症狀判斷、基本處置原則', icon: 'IV', slug: '07-circulation' },
       { title: '08｜H — 低體溫與頭部損傷', details: '預防低體溫、TBI 評估與頭部損傷處置原則', icon: 'TBI', slug: '08-hypothermia-head' },
       { title: '09｜P — 疼痛管理', details: '戰場疼痛管理藥物選擇、劑量與給藥途徑', icon: 'Injection', slug: '09-pain' },
-      { title: '10｜A — 抗生素', details: '常見抗生素種類、適應症與預防性給藥時機', icon: 'Bugs', slug: '10-antibiotics' },
+      { title: '10｜A — 抗生素', details: '常見抗生素種類、適應症與預防性給藥時機', icon: 'Antibiotics', slug: '10-antibiotics' },
       { title: '11｜W — 傷口管理', details: '包含燒燙傷與基本傷口清創、覆蓋與感染預防處置流程', icon: 'Bandage', slug: '11-wound' },
       { title: '12｜S — 固定與搬運', details: '骨折固定、脊椎保護與戰場搬運技術', icon: 'Splint', slug: '12-splint-transport' },
     ]
@@ -59,12 +59,12 @@ export const chapters: ChapterGroup[] = [
   {
     text: '內科急症與延伸照護',
     items: [
-      { title: '18｜傷口照護與敷料選擇', details: 'PCC 延長照護與民間自主情境的傷口評估、換藥流程與敷料選擇', icon: 'Bandage', slug: '18-wound-care', draft: true },
-      { title: '19｜胸痛與急性冠心症', details: '胸痛鑑別、心肌梗塞與主動脈剝離的症狀比較、現場評估與緊急處置原則', icon: 'Heart', slug: '19-acs', draft: true },
-      { title: '20｜12 導程心電圖判讀', details: '電的傳導路徑、心跳波形、12 個導程的觀察角度與常見異常，搭配互動圖解', icon: 'ECG', slug: '20-ecg' },
-      { title: '21｜中風識別與處置', details: '缺血性與出血性中風的現場辨識（FAST / BE-FAST）與緊急處置原則', icon: 'TBI', slug: '21-stroke', draft: true },
-      { title: '22｜低血糖', details: '低血糖的辨識、現場評估與緊急處置流程', icon: 'Drop', slug: '22-hypoglycemia', draft: true },
-      { title: '23｜恙蟲病', details: '流行病學、症狀辨識與處置原則，適用於野外作業與訓練環境', icon: 'Bugs', slug: '23-scrub-typhus', draft: true },
+      { title: '18｜傷口照護與敷料選擇', details: 'PCC 延長照護與民間自主情境的傷口評估、換藥流程與敷料選擇', icon: 'WoundCare', slug: '18-wound-care', draft: true },
+      { title: '19｜胸痛與急性冠心症', details: '胸痛鑑別、心肌梗塞與主動脈剝離的症狀比較、現場評估與緊急處置原則', icon: 'Cardiac', slug: '19-acs', draft: true },
+      { title: '20｜12 導程心電圖判讀', details: '電的傳導路徑、心跳波形、12 個導程的觀察角度與常見異常，搭配互動圖解', icon: 'EKG', slug: '20-ecg' },
+      { title: '21｜中風識別與處置', details: '缺血性與出血性中風的現場辨識（FAST / BE-FAST）與緊急處置原則', icon: 'Stroke', slug: '21-stroke', draft: true },
+      { title: '22｜低血糖', details: '低血糖的辨識、現場評估與緊急處置流程', icon: 'BloodSugar', slug: '22-hypoglycemia', draft: true },
+      { title: '23｜恙蟲病', details: '流行病學、症狀辨識與處置原則，適用於野外作業與訓練環境', icon: 'ScrubTyphus', slug: '23-scrub-typhus', draft: true },
     ]
   },
 ]
