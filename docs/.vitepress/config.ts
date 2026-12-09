@@ -3,8 +3,8 @@ import { chapters, chapterTitle } from './chapters'
 
 export default defineConfig({
   lang: 'zh-TW',
-  title: 'TCCC 戰術急救筆記',
-  description: 'TCCC / TECC 技術參考，供 EMT 及課程學員訓練複習與現場查閱使用',
+  title: '急救知識查找',
+  description: 'TCCC / TECC / EMT 技術參考，個人筆記記錄使用',
 
   // ⚠️ 改成你的 GitHub repo 名稱，例如 '/tccc-notes/'
   base: '/tccc-notes/',
@@ -18,7 +18,7 @@ export default defineConfig({
   ],
 
   themeConfig: {
-    siteTitle: 'TCCC 戰術急救筆記',
+    siteTitle: '急救知識查找',
     nav: [],
 
     // 章節清單在 chapters.ts，側欄與首頁卡片共用

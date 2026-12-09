@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: "戰術急救快速查找"
-  tagline: TCCC / TECC 技術參考，供 EMT 及課程學員訓練複習與現場查閱使用
+  name: "急救知識查找"
+  tagline: TCCC / TECC / EMT 技術參考，個人筆記記錄使用
   actions:
     - theme: brand
       text: 從概論開始
