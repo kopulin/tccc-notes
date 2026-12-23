@@ -19,7 +19,10 @@ export default defineConfig({
 
   themeConfig: {
     siteTitle: '急救知識查找',
-    nav: [],
+    // 回到入口首頁（notesforselftraining），須用完整外部網址
+    nav: [
+      { text: '回到上層首頁', link: 'https://kopulin.github.io/notesforselftraining/', target: '_self' }
+    ],
 
     // 章節清單在 chapters.ts，側欄與首頁卡片共用
     sidebar: chapters.map(g => ({
